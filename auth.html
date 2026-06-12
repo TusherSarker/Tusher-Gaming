@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login & Signup | Tusher Gaming & Digital</title>
+  <meta name="theme-color" content="#0B1120">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Auth Modal Styles */
+    .auth-modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      backdrop-filter: blur(5px);
+    }
+
+    .auth-modal-container {
+      background: #1a1f3a;
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: 16px;
+      padding: 40px;
+      max-width: 450px;
+      width: 90%;
+      animation: slideUp 0.3s ease-out;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .auth-header h1 {
+      font-size: 28px;
+      color: #fff;
+      margin: 15px 0 5px;
+    }
+
+    .auth-header p {
+      color: #999;
+      font-size: 14px;
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      color: #ddd;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .form-group input {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      border-radius: 8px;
+      padding: 12px;
+      color: #fff;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: #a855f7;
+      background: rgba(168, 85, 247, 0.1);
+    }
+
+    .form-group input::placeholder {
+      color: #666;
+    }
+
+    .form-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .checkbox-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .checkbox-container input {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .forgot-link {
+      color: #a855f7;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .forgot-link:hover {
+      text-decoration: underline;
+    }
+
+    .auth-button {
+      padding: 12px;
+      background: linear-gradient(135deg, #a855f7, #06b6d4);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 10px;
+    }
+
+    .auth-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(168, 85, 247, 0.3);
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 20px 0;
+      color: #666;
+      font-size: 13px;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(168, 85, 247, 0.2);
+    }
+
+    .social-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .social-btn {
+      flex: 1;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      border-radius: 8px;
+      color: #fff;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.3s;
+    }
+
+    .social-btn:hover {
+      background: rgba(168, 85, 247, 0.1);
+      border-color: #a855f7;
+    }
+
+    .auth-footer {
+      text-align: center;
+      margin-top: 20px;
+      color: #999;
+      font-size: 13px;
+    }
+
+    .auth-footer a {
+      color: #a855f7;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .auth-footer a:hover {
+      text-decoration: underline;
+    }
+
+    .error-message {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .error-message.show {
+      display: block;
+    }
+
+    .auth-modal-container.hidden {
+      display: none;
+    }
+
+    /* 2FA Input */
+    .twofa-inputs {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 20px 0;
+    }
+
+    .twofa-digit {
+      width: 50px !important;
+      height: 50px !important;
+      text-align: center;
+      font-size: 24px !important;
+      font-weight: bold;
+    }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #a855f7;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-right: 8px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Auth Modal -->
+<div class="auth-modal-overlay" id="authModal">
+  <div class="auth-modal-container" id="authContainer">
+    
+    <!-- Login View -->
+    <div id="authView-login" class="auth-view">
+      <div class="auth-header">
+        <div style="font-size: 40px;">⚡</div>
+        <h1>Welcome Back</h1>
+        <p>Log in to your account</p>
+      </div>
+
+      <form class="auth-form" id="loginForm" onsubmit="handleLogin(event)">
+        <div class="error-message" id="loginError"></div>
+
+        <div class="form-group">
+          <label for="loginEmail">Email Address</label>
+          <input type="email" id="loginEmail" placeholder="your@email.com" required>
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required>
+        </div>
+
+        <div class="form-row">
+          <label class="checkbox-container">
+            <input type="checkbox" id="rememberMe">
+            <span>Remember me</span>
+          </label>
+          <a class="forgot-link" onclick="switchAuthView('forgotPassword')">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="auth-button" id="loginBtn">Sign In</button>
+      </form>
+
+      <div class="auth-divider">or continue with</div>
+
+      <div class="social-buttons">
+        <button type="button" class="social-btn" onclick="signInWithGoogle()">Google</button>
+        <button type="button" class="social-btn" onclick="signInWithFacebook()">Facebook</button>
+      </div>
+
+      <div class="auth-footer">
+        Don't have an account? 
+        <a onclick="switchAuthView('signup')">Create one</a>
+      </div>
+    </div>
+
+    <!-- Signup View -->
+    <div id="authView-signup" class="auth-view hidden">
+      <div class="auth-header">
+        <div style="font-size: 40px;">🎮</div>
+        <h1>Join Us</h1>
+        <p>Create your account</p>
+      </div>
+
+      <form class="auth-form" id="signupForm" onsubmit="handleSignup(event)">
+        <div class="error-message" id="signupError"></div>
+
+        <div class="form-group">
+          <label for="signupName">Full Name</label>
+          <input type="text" id="signupName" placeholder="Your name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="signupEmail">Email Address</label>
+          <input type="email" id="signupEmail" placeholder="your@email.com" required>
+        </div>
+
+        <div class="form-group">
+          <label for="signupPassword">Password</label>
+          <input type="password" id="signupPassword" placeholder="Min 8 characters" required>
+        </div>
+
+        <div class="form-group">
+          <label for="signupConfirmPassword">Confirm Password</label>
+          <input type="password" id="signupConfirmPassword" placeholder="Confirm password" required>
+        </div>
+
+        <label class="checkbox-container">
+          <input type="checkbox" id="termsAccept" required>
+          <span>I agree to <a href="#" onclick="event.preventDefault(); alert('Terms & Conditions')" style="color: #a855f7;">Terms & Conditions</a></span>
+        </label>
+
+        <button type="submit" class="auth-button" id="signupBtn">Create Account</button>
+      </form>
+
+      <div class="auth-divider">or sign up with</div>
+
+      <div class="social-buttons">
+        <button type="button" class="social-btn" onclick="signInWithGoogle()">Google</button>
+        <button type="button" class="social-btn" onclick="signInWithFacebook()">Facebook</button>
+      </div>
+
+      <div class="auth-footer">
+        Already have an account? 
+        <a onclick="switchAuthView('login')">Sign In</a>
+      </div>
+    </div>
+
+    <!-- Password Reset View -->
+    <div id="authView-forgotPassword" class="auth-view hidden">
+      <div class="auth-header">
+        <div style="font-size: 40px;">🔐</div>
+        <h1>Reset Password</h1>
+        <p>Enter your email to receive reset instructions</p>
+      </div>
+
+      <form class="auth-form" id="resetForm" onsubmit="handlePasswordReset(event)">
+        <div class="error-message" id="resetError"></div>
+
+        <div class="form-group">
+          <label for="resetEmail">Email Address</label>
+          <input type="email" id="resetEmail" placeholder="your@email.com" required>
+        </div>
+
+        <button type="submit" class="auth-button" id="resetBtn">Send Reset Link</button>
+      </form>
+
+      <div class="auth-footer" style="margin-top: 30px;">
+        <a onclick="switchAuthView('login')">← Back to Login</a>
+      </div>
+    </div>
+
+    <!-- Email Verification View -->
+    <div id="authView-verifyEmail" class="auth-view hidden">
+      <div class="auth-header">
+        <div style="font-size: 40px;">✉️</div>
+        <h1>Verify Email</h1>
+        <p>Check your inbox for a verification link</p>
+      </div>
+
+      <div style="text-align: center; color: #999; font-size: 14px; margin: 20px 0;">
+        <p>We've sent a verification email to <strong id="verifyEmailAddress"></strong></p>
+        <p style="margin-top: 15px;">Click the link in your email to verify your account.</p>
+      </div>
+
+      <button type="button" class="auth-button" onclick="resendEmailVerification()">Resend Email</button>
+
+      <div class="auth-footer" style="margin-top: 30px;">
+        <a onclick="switchAuthView('login')">← Back to Login</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Include Firebase Libraries -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js"></script>
+
+<!-- Include our Firebase Config -->
+<script src="firebase-config.js"></script>
+<script src="auth.js"></script>
+
+<script>
+  // ============================================================
+  // AUTH UI FUNCTIONS
+  // ============================================================
+
+  function switchAuthView(view) {
+    document.querySelectorAll('.auth-view').forEach(v => v.classList.add('hidden'));
+    const target = document.getElementById(`authView-${view}`);
+    if (target) target.classList.remove('hidden');
+    
+    // Clear error messages
+    document.querySelectorAll('.error-message').forEach(msg => {
+      msg.classList.remove('show');
+      msg.textContent = '';
+    });
+  }
+
+  function showError(errorId, message) {
+    const errorEl = document.getElementById(errorId);
+    if (errorEl) {
+      errorEl.textContent = message;
+      errorEl.classList.add('show');
+    }
+  }
+
+  function clearError(errorId) {
+    const errorEl = document.getElementById(errorId);
+    if (errorEl) {
+      errorEl.classList.remove('show');
+      errorEl.textContent = '';
+    }
+  }
+
+  // ============================================================
+  // FORM HANDLERS
+  // ============================================================
+
+  async function handleLogin(event) {
+    event.preventDefault();
+    clearError('loginError');
+
+    const email = document.getElementById('loginEmail').value;
+    const password = document.getElementById('loginPassword').value;
+    const rememberMe = document.getElementById('rememberMe').checked;
+    const btn = document.getElementById('loginBtn');
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loading-spinner"></span>Signing in...';
+
+    try {
+      await loginCustomer(email, password, rememberMe);
+      // Auth state change will handle redirect
+    } catch (error) {
+      showError('loginError', error.message);
+      btn.disabled = false;
+      btn.innerHTML = 'Sign In';
+    }
+  }
+
+  async function handleSignup(event) {
+    event.preventDefault();
+    clearError('signupError');
+
+    const name = document.getElementById('signupName').value;
+    const email = document.getElementById('signupEmail').value;
+    const password = document.getElementById('signupPassword').value;
+    const confirmPassword = document.getElementById('signupConfirmPassword').value;
+    const btn = document.getElementById('signupBtn');
+
+    // Validation
+    if (password !== confirmPassword) {
+      showError('signupError', 'Passwords do not match');
+      return;
+    }
+
+    if (password.length < 8) {
+      showError('signupError', 'Password must be at least 8 characters');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loading-spinner"></span>Creating account...';
+
+    try {
+      await signupCustomer(email, password, name);
+      document.getElementById('verifyEmailAddress').textContent = email;
+      switchAuthView('verifyEmail');
+    } catch (error) {
+      showError('signupError', error.message);
+      btn.disabled = false;
+      btn.innerHTML = 'Create Account';
+    }
+  }
+
+  async function handlePasswordReset(event) {
+    event.preventDefault();
+    clearError('resetError');
+
+    const email = document.getElementById('resetEmail').value;
+    const btn = document.getElementById('resetBtn');
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loading-spinner"></span>Sending...';
+
+    try {
+      await sendPasswordReset(email);
+      switchAuthView('login');
+    } catch (error) {
+      showError('resetError', error.message);
+      btn.disabled = false;
+      btn.innerHTML = 'Send Reset Link';
+    }
+  }
+
+  // ============================================================
+  // PAGE INITIALIZATION
+  // ============================================================
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // Check if user is already logged in
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        // User is logged in, redirect
+        window.location.href = 'index.html';
+      }
+    });
+
+    // Check for auth actions in URL
+    const params = new URLSearchParams(window.location.search);
+    const authAction = params.get('authAction');
+    const oobCode = params.get('oobCode');
+
+    if (authAction === 'resetPassword' && oobCode) {
+      // Password reset flow
+      switchAuthView('forgotPassword');
+      alert('This is a password reset link. Enter your new password.');
+    } else if (authAction === 'verifyEmail' && oobCode) {
+      // Email verification
+      verifyEmail(oobCode).then(() => {
+        alert('Email verified! You can now log in.');
+        switchAuthView('login');
+      }).catch(() => {
+        alert('Email verification failed');
+      });
+    }
+  });
+
+  // Initialize default admin on first load (development only)
+  if (window.location.hostname === 'localhost') {
+    setTimeout(() => {
+      initializeDefaultAdmin();
+    }, 2000);
+  }
+</script>
+
+</body>
+</html>

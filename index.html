@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tusher Gaming & Digital | Premium Subscriptions, Gaming Top-Ups & Digital Services</title>
+  <meta name="description" content="Get premium subscriptions, gaming top-ups, gift cards, and digital services using bKash, Nagad, and Rocket. Fast delivery and trusted support in Bangladesh.">
+  <meta property="og:title" content="Tusher Gaming & Digital | Premium Subscriptions, Gaming Top-Ups & Digital Services">
+  <meta property="og:description" content="Get premium subscriptions, gaming top-ups, gift cards, and digital services using bKash, Nagad, and Rocket. Fast delivery and trusted support in Bangladesh.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0B1120">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Particle Canvas -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- ============================================================
+     ANNOUNCEMENT BAR
+     ============================================================ -->
+<div class="announcement-bar">
+  <div class="marquee">
+    <span>🚀 Instant Delivery Available</span>
+    <span>💳 bKash, Nagad & Rocket Accepted</span>
+    <span>🔥 New Customer Discounts Available</span>
+    <span>⚡ Fast Processing Across Bangladesh</span>
+    <span>🚀 Instant Delivery Available</span>
+    <span>💳 bKash, Nagad & Rocket Accepted</span>
+    <span>🔥 New Customer Discounts Available</span>
+    <span>⚡ Fast Processing Across Bangladesh</span>
+  </div>
+</div>
+
+<!-- ============================================================
+     STICKY HEADER
+     ============================================================ -->
+<header class="main-header" id="main-header">
+  <div class="container">
+    <a href="#home" class="logo">
+      <div class="logo-icon">⚡</div>
+      <div>
+        <span>Tusher Gaming</span>
+        <span class="logo-text-sub">& Digital</span>
+      </div>
+    </a>
+
+    <nav class="desktop-nav" id="desktop-nav">
+      <a href="#home" class="active" data-nav="home">Home</a>
+      <a href="#products" data-nav="products" data-cat="gaming">Gaming</a>
+      <a href="#products" data-nav="products" data-cat="subscriptions">Subscriptions</a>
+      <a href="#products" data-nav="products" data-cat="giftcards">Gift Cards</a>
+      <a href="#products" data-nav="products" data-cat="">Services</a>
+      <a href="#track" data-nav="track">Track Order</a>
+      <a href="#blog" data-nav="blog">Blog</a>
+      <a href="#about" data-nav="about">About</a>
+      <a href="#contact" data-nav="contact">Contact</a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="header-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="header-search-input" placeholder="Search products..." autocomplete="off">
+        <div class="search-results hidden" id="header-search-results"></div>
+      </div>
+      <button class="icon-btn" id="btn-dashboard" onclick="navigateTo('dashboard')" title="Dashboard">👤</button>
+      <button class="icon-btn" id="btn-admin" onclick="window.location.href='admin.html'" title="Admin Panel">⚙️</button>
+      <button class="icon-btn" id="btn-cart" onclick="toggleCart()" title="Cart">
+        🛒<span class="badge" id="cart-badge"></span>
+      </button>
+      <button class="icon-btn mobile-menu-toggle" id="mobile-toggle" onclick="toggleMobileMenu()">☰</button>
+    </div>
+  </div>
+</header>
+
+<!-- ============================================================
+     MOBILE BOTTOM NAVIGATION
+     ============================================================ -->
+<nav class="mobile-bottom-nav">
+  <div class="nav-items">
+    <div class="nav-item active" onclick="navigateTo('home')" data-mob="home">
+      <span class="nav-icon">🏠</span><span>Home</span>
+    </div>
+    <div class="nav-item" onclick="navigateTo('products')" data-mob="products">
+      <span class="nav-icon">🛍️</span><span>Products</span>
+    </div>
+    <div class="nav-item" onclick="toggleCart()" data-mob="cart">
+      <span class="nav-icon">🛒</span><span>Cart</span>
+      <span class="mob-badge" id="mob-cart-badge"></span>
+    </div>
+    <div class="nav-item" onclick="navigateTo('track')" data-mob="track">
+      <span class="nav-icon">📦</span><span>Track</span>
+    </div>
+    <div class="nav-item" onclick="navigateTo('dashboard')" data-mob="dashboard">
+      <span class="nav-icon">👤</span><span>Account</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ============================================================
+     CART DRAWER
+     ============================================================ -->
+<div class="cart-overlay" id="cart-overlay" onclick="toggleCart()"></div>
+<aside class="cart-drawer" id="cart-drawer">
+  <div class="cart-drawer-header">
+    <h3>🛒 Your Cart</h3>
+    <button class="cart-drawer-close" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-drawer-body" id="cart-drawer-body">
+    <!-- Populated by JS -->
+  </div>
+  <div class="cart-drawer-footer" id="cart-drawer-footer">
+    <div class="cart-promo">
+      <input type="text" id="cart-promo-input" placeholder="Promo code...">
+      <button onclick="applyPromoCode()">Apply</button>
+    </div>
+    <div class="cart-promo-msg hidden" id="cart-promo-msg"></div>
+    <div class="cart-subtotal"><span>Subtotal</span><span id="cart-subtotal-val">৳0</span></div>
+    <div class="cart-discount hidden" id="cart-discount-row"><span>Discount</span><span id="cart-discount-val">-৳0</span></div>
+    <div class="cart-total"><span>Total</span><span id="cart-total-val">৳0</span></div>
+    <button class="btn btn-success btn-block btn-lg" onclick="proceedToCheckout()">Proceed to Checkout</button>
+  </div>
+</aside>
+
+<!-- ============================================================
+     TOAST NOTIFICATIONS
+     ============================================================ -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ============================================================
+     FLOATING WHATSAPP
+     ============================================================ -->
+<a href="https://wa.me/8801XXXXXXXXX" target="_blank" class="whatsapp-float" title="Chat on WhatsApp">💬</a>
+
+<!-- ============================================================
+     MAIN CONTENT AREA
+     ============================================================ -->
+<main>
+
+<!-- ======================== HOME ======================== -->
+<section class="view-section active" id="view-home">
+
+  <!-- HERO -->
+  <section class="hero-section">
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-text">
+          <h1><span class="text-gradient">Premium Digital Products</span> Made Simple</h1>
+          <p class="hero-tagline">Get Premium Subscriptions, Gaming Top-Ups, and Digital Services Using bKash, Nagad, and Rocket.</p>
+          <p class="hero-desc">Access international digital products without international payment barriers. Purchase subscriptions, gaming top-ups, gift cards, software licenses, and digital services securely using local payment methods.</p>
+          <div class="hero-buttons">
+            <button class="btn btn-primary btn-lg" onclick="navigateTo('products')">🛍️ Shop Now</button>
+            <button class="btn btn-secondary btn-lg" onclick="scrollToSection('home-categories')">📂 Browse Categories</button>
+            <button class="btn btn-outline btn-lg" onclick="navigateTo('track')">📦 Track Order</button>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="floating-cards">
+            <div class="float-card"><span class="fc-emoji">🎮</span><div><div class="fc-text">PUBG UC</div><div class="fc-sub">Instant Top-Up</div></div></div>
+            <div class="float-card"><span class="fc-emoji">🤖</span><div><div class="fc-text">ChatGPT Plus</div><div class="fc-sub">AI Subscription</div></div></div>
+            <div class="float-card"><span class="fc-emoji">🎁</span><div><div class="fc-text">Gift Cards</div><div class="fc-sub">Instant Delivery</div></div></div>
+            <div class="float-card"><span class="fc-emoji">🎵</span><div><div class="fc-text">Spotify Premium</div><div class="fc-sub">Music Streaming</div></div></div>
+            <div class="float-card"><span class="fc-emoji">💻</span><div><div class="fc-text">Windows Keys</div><div class="fc-sub">License Delivery</div></div></div>
+            <div class="float-card"><span class="fc-emoji">🎨</span><div><div class="fc-text">Canva Pro</div><div class="fc-sub">Design Tools</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST INDICATORS -->
+  <section class="trust-section">
+    <div class="container">
+      <div class="trust-grid">
+        <div class="trust-badge"><div class="trust-icon">📦</div><div class="trust-number" data-count="5000">0</div><div class="trust-label">Orders Delivered</div></div>
+        <div class="trust-badge"><div class="trust-icon">⭐</div><div class="trust-number" data-count="99">0</div><div class="trust-label">% Satisfaction</div></div>
+        <div class="trust-badge"><div class="trust-icon">⚡</div><div class="trust-number">Fast</div><div class="trust-label">Delivery</div></div>
+        <div class="trust-badge"><div class="trust-icon">🔒</div><div class="trust-number">Secure</div><div class="trust-label">Transactions</div></div>
+        <div class="trust-badge"><div class="trust-icon">💬</div><div class="trust-number">24/7</div><div class="trust-label">Support</div></div>
+        <div class="trust-badge"><div class="trust-icon">✅</div><div class="trust-number">Verified</div><div class="trust-label">Business</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="section-padding" id="home-categories">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">📂 Explore</span>
+        <h2>Browse by Category</h2>
+        <p>Find exactly what you need from our curated product categories</p>
+      </div>
+      <div class="categories-grid" id="categories-grid">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- BEST SELLERS / PRODUCT SHOWCASE -->
+  <section class="section-padding" id="home-bestsellers">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">🔥 Trending</span>
+        <h2>Best Selling Products</h2>
+        <p>Our most popular digital products loved by thousands of customers</p>
+      </div>
+      <div class="products-grid" id="home-products-grid">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- HOMEPAGE SEARCH -->
+  <section class="home-search-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">🔍 Find</span>
+        <h2>Search Any Product</h2>
+        <p>Type what you need — ChatGPT, PUBG, Canva, Spotify — and find it instantly</p>
+      </div>
+      <div class="home-search-wrapper">
+        <span class="home-search-icon">🔍</span>
+        <input type="text" id="home-search-input" placeholder="Search for ChatGPT, PUBG UC, Canva Pro, Spotify..." autocomplete="off">
+        <div class="home-search-results hidden" id="home-search-results"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUNDLES -->
+  <section class="section-padding">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">🎁 Bundles</span>
+        <h2>Value Packs</h2>
+        <p>Save more with our curated product bundles</p>
+      </div>
+      <div class="bundles-grid" id="bundles-grid">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY CHOOSE US -->
+  <section class="section-padding">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">💎 Why Us</span>
+        <h2>Why Choose Tusher Gaming & Digital</h2>
+        <p>We make purchasing international digital products simple and secure</p>
+      </div>
+      <div class="why-grid">
+        <div class="why-card"><div class="why-icon">💳</div><h3 class="why-title">Local Payment Methods</h3><p class="why-desc">Pay using bKash, Nagad, Rocket, or Bank Transfer. No international card needed.</p></div>
+        <div class="why-card"><div class="why-icon">⚡</div><h3 class="why-title">Instant Processing</h3><p class="why-desc">Most orders are processed and delivered within minutes of payment verification.</p></div>
+        <div class="why-card"><div class="why-icon">🛡️</div><h3 class="why-title">Trusted Support</h3><p class="why-desc">Dedicated support team available via WhatsApp, email, and live chat.</p></div>
+        <div class="why-card"><div class="why-icon">🔒</div><h3 class="why-title">Secure Transactions</h3><p class="why-desc">Every payment is verified before processing. Your data stays safe.</p></div>
+        <div class="why-card"><div class="why-icon">💰</div><h3 class="why-title">Affordable Pricing</h3><p class="why-desc">Competitive market rates without hidden charges or surprise fees.</p></div>
+        <div class="why-card"><div class="why-icon">❤️</div><h3 class="why-title">Customer Satisfaction</h3><p class="why-desc">99% satisfaction rate. Trusted by thousands of customers across Bangladesh.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section-padding">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">📋 Guide</span>
+        <h2>How It Works</h2>
+        <p>Get your digital product in 4 simple steps</p>
+      </div>
+      <div class="steps-container">
+        <div class="step-card"><div class="step-number">1</div><h3 class="step-title">Choose Product</h3><p class="step-desc">Browse our catalog and select the product you need.</p></div>
+        <div class="step-card"><div class="step-number">2</div><h3 class="step-title">Complete Payment</h3><p class="step-desc">Pay via bKash, Nagad, Rocket, or Bank Transfer.</p></div>
+        <div class="step-card"><div class="step-number">3</div><h3 class="step-title">Submit Transaction ID</h3><p class="step-desc">Enter your payment transaction ID for verification.</p></div>
+        <div class="step-card"><div class="step-number">4</div><h3 class="step-title">Receive Product</h3><p class="step-desc">Get your digital product delivered to your account.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INFORMATION STRATEGY BLOCKS -->
+  <section class="section-padding">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">ℹ️ Learn</span>
+        <h2>Everything You Need to Know</h2>
+        <p>We believe in transparency. Here's how everything works.</p>
+      </div>
+      <div class="info-grid">
+        <div class="info-block"><div class="info-icon">🛒</div><h3>How Digital Purchases Work</h3><p>You select a digital product from our store, provide the required information (such as your game ID or email), and complete payment using a local method. Once verified, we deliver your product digitally — no shipping, no waiting for physical items.</p></div>
+        <div class="info-block"><div class="info-icon">💳</div><h3>How Payments Work</h3><p>We accept bKash, Nagad, Rocket, and Bank Transfer. After selecting your payment method, you'll see our payment number. Send the exact amount, note your Transaction ID, and enter it during checkout. We verify and process your order.</p></div>
+        <div class="info-block"><div class="info-icon">📦</div><h3>How Delivery Works</h3><p>Gift cards and keys are delivered instantly after verification. Subscriptions like ChatGPT or Canva are activated on your account within 10–30 minutes. Web services like hosting or domains may take a few hours for manual setup.</p></div>
+        <div class="info-block"><div class="info-icon">🎧</div><h3>How Support Works</h3><p>Need help? Contact us via WhatsApp, email, or create a support ticket from your dashboard. Our team responds quickly and keeps you updated throughout the resolution process. We're here 24/7.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED SERVICES -->
+  <section class="section-padding">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">⭐ Featured</span>
+        <h2>Featured Services</h2>
+        <p>Premium services handpicked for you</p>
+      </div>
+      <div class="products-grid" id="featured-products-grid">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="section-padding">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">💬 Reviews</span>
+        <h2>What Our Customers Say</h2>
+        <p>Real reviews from real customers across Bangladesh</p>
+      </div>
+      <div class="testimonials-grid">
+        <div class="testimonial-card"><div class="test-stars">⭐⭐⭐⭐⭐</div><p class="test-text">"Received my PUBG UC within 10 minutes. Super fast and reliable. Will definitely order again!"</p><div class="test-author">Rafiq Ahmed</div><div class="test-role">Gamer • Dhaka</div></div>
+        <div class="testimonial-card"><div class="test-stars">⭐⭐⭐⭐⭐</div><p class="test-text">"Fast Canva Pro activation. I paid with bKash and it was activated on my email in under 20 minutes. Great service!"</p><div class="test-author">Tasnia Rahman</div><div class="test-role">Student • Chittagong</div></div>
+        <div class="testimonial-card"><div class="test-stars">⭐⭐⭐⭐⭐</div><p class="test-text">"Very reliable service. I've been buying ChatGPT Plus and Spotify Premium from here for months. Always on time."</p><div class="test-author">Mehedi Hasan</div><div class="test-role">Freelancer • Sylhet</div></div>
+        <div class="testimonial-card"><div class="test-stars">⭐⭐⭐⭐⭐</div><p class="test-text">"Best place to buy gift cards in Bangladesh. Google Play codes delivered instantly. Support team is very helpful."</p><div class="test-author">Nusrat Jahan</div><div class="test-role">Content Creator • Rajshahi</div></div>
+        <div class="testimonial-card"><div class="test-stars">⭐⭐⭐⭐⭐</div><p class="test-text">"I needed a Windows key urgently. Ordered and received it in 15 minutes. Amazing speed. Highly recommended!"</p><div class="test-author">Arif Khan</div><div class="test-role">Developer • Khulna</div></div>
+        <div class="testimonial-card"><div class="test-stars">⭐⭐⭐⭐⭐</div><p class="test-text">"The loyalty points system is great. I earn points on every order and redeem them for discounts. Smart business!"</p><div class="test-author">Sadia Islam</div><div class="test-role">Student • Comilla</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ ACCORDION -->
+  <section class="section-padding">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">❓ FAQ</span>
+        <h2>Frequently Asked Questions</h2>
+        <p>Quick answers to common questions</p>
+      </div>
+      <div class="faq-list" id="home-faq-list">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- LATEST ARTICLES -->
+  <section class="section-padding">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">📝 Blog</span>
+        <h2>Latest Articles</h2>
+        <p>Guides, tutorials, and tips for digital products</p>
+      </div>
+      <div class="blog-grid" id="home-blog-grid">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <section class="newsletter-section">
+    <div class="container">
+      <div class="newsletter-box">
+        <h2>Stay Updated</h2>
+        <p style="color: var(--color-text-secondary); margin-top: 8px;">Get notified about new products, exclusive deals, and special offers.</p>
+        <div class="newsletter-form">
+          <input type="email" id="newsletter-email" placeholder="Enter your email address...">
+          <button class="btn btn-success" onclick="subscribeNewsletter()">Subscribe</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</section>
+<!-- END HOME -->
+
+
+<!-- ======================== PRODUCTS / SHOP ======================== -->
+<section class="view-section" id="view-products">
+  <div class="container section-padding">
+    <div class="breadcrumbs"><a href="#home" onclick="navigateTo('home')">Home</a><span class="bc-sep">›</span><span>Products</span></div>
+    <div class="shop-layout">
+      <aside class="shop-sidebar glass-card" style="padding:20px;">
+        <div class="filter-group">
+          <h4>Categories</h4>
+          <div id="shop-filter-cats">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+        <div class="filter-group">
+          <h4>Sort By</h4>
+          <div class="shop-sort">
+            <select id="shop-sort-select" onchange="renderShop()">
+              <option value="popular">Popularity</option>
+              <option value="price-low">Price: Low → High</option>
+              <option value="price-high">Price: High → Low</option>
+              <option value="newest">Newest First</option>
+            </select>
+          </div>
+        </div>
+      </aside>
+      <div>
+        <div class="shop-header">
+          <h2 id="shop-title">All Products</h2>
+          <input type="text" id="shop-search" placeholder="Search in products..." style="padding:10px 16px; background:rgba(255,255,255,0.05); border:var(--glass-border); border-radius:var(--radius-sm); color:var(--color-text); font-size:14px; width:250px;" oninput="renderShop()">
+        </div>
+        <div class="products-grid" id="shop-products-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================== PRODUCT DETAIL ======================== -->
+<section class="view-section" id="view-product-detail">
+  <div class="container section-padding">
+    <div class="breadcrumbs" id="pd-breadcrumbs"></div>
+    <div class="product-detail-layout">
+      <div class="pd-image" id="pd-image">🎮</div>
+      <div class="pd-info" id="pd-info">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+    <div class="pd-tabs" id="pd-tabs-container">
+      <!-- Populated by JS -->
+    </div>
+    <div class="related-products">
+      <div class="section-header"><h2>Related Products</h2><p>You might also like</p></div>
+      <div class="products-grid" id="pd-related-grid"></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================== CHECKOUT ======================== -->
+<section class="view-section" id="view-checkout">
+  <div class="container section-padding">
+    <div class="breadcrumbs"><a href="#home" onclick="navigateTo('home')">Home</a><span class="bc-sep">›</span><a href="#products" onclick="navigateTo('products')">Products</a><span class="bc-sep">›</span><span>Checkout</span></div>
+    <h1 style="font-size:32px; font-weight:800; margin-bottom:30px;">Checkout</h1>
+    <div class="checkout-layout">
+      <div>
+        <!-- Promo Banner -->
+        <div class="promo-banner" id="checkout-promo-banner">
+          <span class="promo-icon">🔥</span>
+          <span class="promo-text">Flash Sale! Use code <strong>NEWUSER10</strong> for 10% off your first order. <span class="countdown" id="checkout-countdown"></span></span>
+        </div>
+
+        <!-- Guest / Registered Toggle -->
+        <div class="checkout-card">
+          <h3>Account Type</h3>
+          <div class="checkout-toggle">
+            <button class="active" id="checkout-guest-btn" onclick="setCheckoutMode('guest')">Guest Checkout</button>
+            <button id="checkout-reg-btn" onclick="setCheckoutMode('registered')">Registered</button>
+          </div>
+        </div>
+
+        <!-- Contact Info -->
+        <div class="checkout-card">
+          <h3>Contact Information</h3>
+          <div class="form-group"><label>Full Name *</label><input type="text" id="co-name" placeholder="Your full name"></div>
+          <div class="form-group"><label>Email *</label><input type="email" id="co-email" placeholder="your@email.com"></div>
+          <div class="form-group"><label>Phone Number *</label><input type="tel" id="co-phone" placeholder="01XXXXXXXXX"></div>
+          <div class="form-group"><label>Additional Notes</label><textarea id="co-notes" placeholder="Any special instructions..."></textarea></div>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="checkout-card">
+          <h3>Payment Method</h3>
+          <div class="payment-methods" id="payment-methods">
+            <div class="payment-method" data-method="bkash" onclick="selectPayment('bkash')"><div class="pm-icon">📱</div><div class="pm-name">bKash</div></div>
+            <div class="payment-method" data-method="nagad" onclick="selectPayment('nagad')"><div class="pm-icon">💳</div><div class="pm-name">Nagad</div></div>
+            <div class="payment-method" data-method="rocket" onclick="selectPayment('rocket')"><div class="pm-icon">🚀</div><div class="pm-name">Rocket</div></div>
+            <div class="payment-method" data-method="bank" onclick="selectPayment('bank')"><div class="pm-icon">🏦</div><div class="pm-name">Bank Transfer</div></div>
+          </div>
+          <div class="payment-instructions hidden" id="payment-instructions">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Transaction Verification -->
+        <div class="checkout-card" id="checkout-trx-card" style="display:none;">
+          <h3>Payment Verification</h3>
+          <div class="form-group"><label>Transaction ID *</label><input type="text" id="co-trxid" placeholder="e.g. AD987C65EF"><div class="form-hint">Enter the Transaction ID from your payment receipt</div></div>
+          <div class="form-group"><label>Screenshot (Optional)</label><input type="file" id="co-screenshot" accept="image/*" style="padding:10px;"></div>
+        </div>
+
+        <!-- Loyalty Points Redemption -->
+        <div class="checkout-card" id="checkout-points-card" style="display:none;">
+          <h3>Redeem Loyalty Points</h3>
+          <p style="font-size:14px;color:var(--color-text-secondary);margin-bottom:12px;">You have <strong id="co-points-balance">0</strong> points (worth <strong id="co-points-value">৳0</strong>)</p>
+          <button class="btn btn-outline btn-sm" id="co-redeem-btn" onclick="redeemPoints()">Redeem Points</button>
+        </div>
+
+        <button class="btn btn-success btn-block btn-lg" onclick="placeOrder()" id="place-order-btn">🔒 Place Order</button>
+      </div>
+
+      <!-- Order Summary Sidebar -->
+      <div>
+        <div class="checkout-card order-summary-card">
+          <h3>Order Summary</h3>
+          <div id="checkout-items-list">
+            <!-- Populated by JS -->
+          </div>
+          <div style="margin-top:16px;">
+            <div class="cart-promo" style="margin-bottom:12px;">
+              <input type="text" id="checkout-promo-input" placeholder="Promo code...">
+              <button onclick="applyCheckoutPromo()">Apply</button>
+            </div>
+            <div class="cart-promo-msg hidden" id="checkout-promo-msg"></div>
+          </div>
+          <div class="os-item"><span class="os-name">Subtotal</span><span id="co-subtotal">৳0</span></div>
+          <div class="os-item hidden" id="co-discount-row"><span class="os-name" style="color:var(--color-success);">Discount</span><span id="co-discount" style="color:var(--color-success);">-৳0</span></div>
+          <div class="os-item hidden" id="co-points-row"><span class="os-name" style="color:var(--color-secondary);">Points Discount</span><span id="co-points-discount" style="color:var(--color-secondary);">-৳0</span></div>
+          <div class="os-total"><span>Total</span><span id="co-total">৳0</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================== TRACK ORDER ======================== -->
+<section class="view-section" id="view-track">
+  <div class="container section-padding">
+    <div class="breadcrumbs"><a href="#home" onclick="navigateTo('home')">Home</a><span class="bc-sep">›</span><span>Track Order</span></div>
+    <div class="section-header"><h2>Track Your Order</h2><p>Enter your Order ID and email to check status</p></div>
+    <div class="track-box">
+      <div class="track-form">
+        <div class="form-group"><label>Order ID</label><input type="text" id="track-id" placeholder="TGD-2026-XXXXXX"></div>
+        <div class="form-group"><label>Email</label><input type="email" id="track-email" placeholder="your@email.com"></div>
+        <button class="btn btn-primary btn-block" onclick="trackOrder()">📦 Track Order</button>
+      </div>
+    </div>
+    <div id="track-result" class="hidden"></div>
+  </div>
+</section>
+
+
+<!-- ======================== DASHBOARD ======================== -->
+<section class="view-section" id="view-dashboard">
+  <div class="container section-padding">
+    <div class="breadcrumbs"><a href="#home" onclick="navigateTo('home')">Home</a><span class="bc-sep">›</span><span>Dashboard</span></div>
+    <h1 style="font-size:28px; font-weight:800; margin-bottom:24px;">My Account</h1>
+
+    <!-- Abandoned checkout banner -->
+    <div class="abandoned-banner hidden" id="abandoned-banner">
+      <div class="ab-text">⚠️ You have an <span>incomplete order</span> in your cart.</div>
+      <button class="btn btn-primary btn-sm" onclick="navigateTo('checkout')">Complete Order</button>
+    </div>
+
+    <div class="dashboard-layout">
+      <div class="dash-sidebar glass-card" style="padding:16px;">
+        <div class="dash-nav-item active" onclick="switchDashTab('orders')" data-dash="orders"><span class="dn-icon">📦</span>Orders</div>
+        <div class="dash-nav-item" onclick="switchDashTab('downloads')" data-dash="downloads"><span class="dn-icon">📥</span>Downloads</div>
+        <div class="dash-nav-item" onclick="switchDashTab('tickets')" data-dash="tickets"><span class="dn-icon">🎫</span>Support Tickets</div>
+        <div class="dash-nav-item" onclick="switchDashTab('wishlist')" data-dash="wishlist"><span class="dn-icon">❤️</span>Wishlist</div>
+        <div class="dash-nav-item" onclick="switchDashTab('reviews')" data-dash="reviews"><span class="dn-icon">⭐</span>Reviews</div>
+        <div class="dash-nav-item" onclick="switchDashTab('referral')" data-dash="referral"><span class="dn-icon">🤝</span>Referral Hub</div>
+        <div class="dash-nav-item" onclick="switchDashTab('points')" data-dash="points"><span class="dn-icon">🏆</span>Points & Coupons</div>
+        <div class="dash-nav-item" onclick="switchDashTab('profile')" data-dash="profile"><span class="dn-icon">👤</span>Profile</div>
+      </div>
+      <div class="dash-content">
+        <!-- Orders Panel -->
+        <div class="dash-panel active" id="dash-orders"><h2 style="margin-bottom:20px;">Order History</h2><div id="dash-orders-list"></div></div>
+        <!-- Downloads Panel -->
+        <div class="dash-panel" id="dash-downloads"><h2 style="margin-bottom:20px;">Downloads</h2><div id="dash-downloads-list"><p style="color:var(--color-text-muted);">Completed orders with digital keys will appear here.</p></div></div>
+        <!-- Tickets Panel -->
+        <div class="dash-panel" id="dash-tickets">
+          <h2 style="margin-bottom:20px;">Support Tickets</h2>
+          <div class="ticket-form-container checkout-card">
+            <h3>Create New Ticket</h3>
+            <div class="form-group"><label>Subject</label><input type="text" id="ticket-subject" placeholder="Brief description..."></div>
+            <div class="form-group"><label>Category</label><select id="ticket-category"><option value="payment">Payment Issue</option><option value="delivery">Delivery Delay</option><option value="product">Product Question</option><option value="refund">Refund Request</option><option value="account">Account Issue</option><option value="technical">Technical Problem</option></select></div>
+            <div class="form-group"><label>Priority</label><select id="ticket-priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="urgent">Urgent</option></select></div>
+            <div class="form-group"><label>Message</label><textarea id="ticket-message" placeholder="Describe your issue..."></textarea></div>
+            <button class="btn btn-primary" onclick="createTicket()">Submit Ticket</button>
+          </div>
+          <div class="ticket-list" id="dash-tickets-list"></div>
+        </div>
+        <!-- Wishlist Panel -->
+        <div class="dash-panel" id="dash-wishlist"><h2 style="margin-bottom:20px;">Wishlist</h2><div class="wishlist-grid" id="dash-wishlist-grid"><p style="color:var(--color-text-muted);">Your wishlist is empty.</p></div></div>
+        <!-- Reviews Panel -->
+        <div class="dash-panel" id="dash-reviews"><h2 style="margin-bottom:20px;">My Reviews</h2><div id="dash-reviews-list"><p style="color:var(--color-text-muted);">You haven't written any reviews yet.</p></div></div>
+        <!-- Referral Hub -->
+        <div class="dash-panel" id="dash-referral">
+          <h2 style="margin-bottom:20px;">Referral Program</h2>
+          <div class="referral-card">
+            <h3>Invite Friends & Earn ৳25</h3>
+            <p style="color:var(--color-text-secondary);margin-top:8px;">Share your referral code. When a friend places their first order, you earn ৳25 credit!</p>
+            <div class="ref-code"><span id="ref-code-display">LOADING...</span><button onclick="copyReferralCode()">Copy</button></div>
+            <div class="ref-stats">
+              <div class="ref-stat"><div class="rs-val" id="ref-invited">0</div><div class="rs-label">People Invited</div></div>
+              <div class="ref-stat"><div class="rs-val" id="ref-orders">0</div><div class="rs-label">Successful Orders</div></div>
+              <div class="ref-stat"><div class="rs-val" id="ref-earnings">৳0</div><div class="rs-label">Total Earnings</div></div>
+            </div>
+          </div>
+        </div>
+        <!-- Points & Coupons -->
+        <div class="dash-panel" id="dash-points">
+          <h2 style="margin-bottom:20px;">Loyalty Points & Coupons</h2>
+          <div class="loyalty-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+              <div><span class="tier-badge bronze" id="tier-badge-display">🥉 Bronze Member</span></div>
+              <div class="points-display"><span class="points-value" id="points-display">0</span> <span style="font-size:16px;color:var(--color-text-muted);">points</span></div>
+            </div>
+            <p style="font-size:14px;color:var(--color-text-secondary);margin-top:12px;">Earn 10 points for every ৳100 spent. 100 points = ৳20 discount.</p>
+            <div style="margin-top:16px;">
+              <h4 style="font-size:14px;margin-bottom:10px;">Your Coupons</h4>
+              <div id="coupon-wallet"><p style="color:var(--color-text-muted);font-size:13px;">No coupons available yet.</p></div>
+            </div>
+          </div>
+        </div>
+        <!-- Profile -->
+        <div class="dash-panel" id="dash-profile">
+          <h2 style="margin-bottom:20px;">Profile Settings</h2>
+          <div class="checkout-card" style="max-width:600px;">
+            <div class="form-group"><label>Full Name</label><input type="text" id="profile-name" placeholder="Your name"></div>
+            <div class="form-group"><label>Email</label><input type="email" id="profile-email" placeholder="your@email.com"></div>
+            <div class="form-group"><label>Phone</label><input type="tel" id="profile-phone" placeholder="01XXXXXXXXX"></div>
+            <div class="form-group"><label>Default Game ID</label><input type="text" id="profile-gameid" placeholder="Your Game Player ID"></div>
+            <div class="form-group"><label>Preferred Payment</label><select id="profile-payment"><option value="bkash">bKash</option><option value="nagad">Nagad</option><option value="rocket">Rocket</option><option value="bank">Bank Transfer</option></select></div>
+            <button class="btn btn-primary" onclick="saveProfile()">Save Profile</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================== ADMIN ======================== -->
+<section class="view-section" id="view-admin">
+  <div class="container section-padding">
+    <div class="breadcrumbs"><a href="#home" onclick="navigateTo('home')">Home</a><span class="bc-sep">›</span><span>Admin Panel</span></div>
+    <h1 style="font-size:28px; font-weight:800; margin-bottom:24px;">⚙️ Administration</h1>
+    <div class="admin-stats-grid" id="admin-stats-grid">
+      <!-- Populated by JS -->
+    </div>
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="switchAdminTab('orders')" data-atab="orders">Orders</button>
+      <button class="admin-tab" onclick="switchAdminTab('products')" data-atab="products">Products</button>
+      <button class="admin-tab" onclick="switchAdminTab('tickets')" data-atab="tickets">Tickets</button>
+      <button class="admin-tab" onclick="switchAdminTab('metrics')" data-atab="metrics">Metrics</button>
+    </div>
+    <div class="admin-panel active" id="admin-orders"><h3 style="margin-bottom:16px;">Order Management</h3><div id="admin-orders-list"></div></div>
+    <div class="admin-panel" id="admin-products">
+      <h3 style="margin-bottom:16px;">Product Management</h3>
+      <div class="admin-product-form checkout-card">
+        <h3>Add / Edit Product</h3>
+        <div class="form-group"><label>Product Name</label><input type="text" id="ap-name" placeholder="Product name"></div>
+        <div class="form-group"><label>Category</label><select id="ap-category"><option value="gaming">Gaming Top-Ups</option><option value="subscriptions">Premium Subscriptions</option><option value="giftcards">Gift Cards</option><option value="software">Software Licenses</option><option value="webservices">Web Services</option><option value="digital">Digital Services</option></select></div>
+        <div class="form-group"><label>Price (৳)</label><input type="number" id="ap-price" placeholder="0"></div>
+        <div class="form-group"><label>Emoji Icon</label><input type="text" id="ap-emoji" placeholder="🎮"></div>
+        <div class="form-group"><label>Delivery Time</label><input type="text" id="ap-delivery" placeholder="e.g. 10-30 Minutes"></div>
+        <div class="form-group"><label>Description</label><textarea id="ap-desc" placeholder="Product description..."></textarea></div>
+        <button class="btn btn-primary" onclick="adminAddProduct()">Add Product</button>
+      </div>
+      <h3 style="margin:30px 0 16px;">Existing Products</h3>
+      <div id="admin-products-list"></div>
+    </div>
+    <div class="admin-panel" id="admin-tickets"><h3 style="margin-bottom:16px;">Support Tickets</h3><div id="admin-tickets-list"></div></div>
+    <div class="admin-panel" id="admin-metrics">
+      <h3 style="margin-bottom:16px;">Business Metrics</h3>
+      <div id="admin-metrics-content"></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================== ABOUT ======================== -->
+<section class="view-section" id="view-about">
+  <div class="container section-padding">
+    <div class="breadcrumbs"><a href="#home" onclick="navigateTo('home')">Home</a><span class="bc-sep">›</span><span>About</span></div>
+    <div class="about-hero">
+      <h1><span class="text-gradient">About Tusher Gaming & Digital</span></h1>
+      <p>We are Bangladesh's trusted digital marketplace, making international digital products accessible to everyone using local payment methods. Our mission is to bridge the payment gap between Bangladeshi customers and the global digital economy.</p>
+    </div>
+    <div class="about-grid">
+      <div class="about-card"><div class="ac-icon">🎯</div><h3>Our Mission</h3><p>Make international digital products accessible to everyone in Bangladesh. No Visa, no MasterCard, no PayPal needed — just bKash, Nagad, or Rocket.</p></div>
+      <div class="about-card"><div class="ac-icon">💡</div><h3>Why We Exist</h3><p>Millions of Bangladeshi gamers, students, freelancers, and creators need premium digital tools but face international payment barriers. We solve that problem.</p></div>
+      <div class="about-card"><div class="ac-icon">❤️</div><h3>Customer First</h3><p>Every decision we make starts with the customer. Fast delivery, fair pricing, transparent processes, and dedicated support are our core promises.</p></div>
+      <div class="about-card"><div class="ac-icon">🚀</div><h3>Our Vision</h3><p>To become the leading digital commerce platform in Bangladesh, serving millions of customers with thousands of digital products and services.</p></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================== CONTACT ======================== -->
+<section class="view-section" id="view-contact">
+  <div class="container section-padding">
+    <div class="breadcrumbs"><a href="#home" onclick="navigateTo('home')">Home</a><span class="bc-sep">›</span><span>Contact</span></div>
+    <div class="section-header"><h2>Contact Us</h2><p>We'd love to hear from you. Reach out through any channel.</p></div>
+    <div class="contact-grid">
+      <div class="contact-info-list">
+        <div class="contact-info-item"><span class="ci-icon">📧</span><div><div class="ci-label">General Inquiries</div><div class="ci-value">hello@tushergaming.com</div></div></div>
+        <div class="contact-info-item"><span class="ci-icon">🎧</span><div><div class="ci-label">Support</div><div class="ci-value">support@tushergaming.com</div></div></div>
+        <div class="contact-info-item"><span class="ci-icon">📦</span><div><div class="ci-label">Orders</div><div class="ci-value">orders@tushergaming.com</div></div></div>
+        <div class="contact-info-item"><span class="ci-icon">💰</span><div><div class="ci-label">Billing</div><div class="ci-value">billing@tushergaming.com</div></div></div>
+        <div class="contact-info-item"><span class="ci-icon">⚙️</span><div><div class="ci-label">Admin</div><div class="ci-value">admin@tushergaming.com</div></div></div>
+        <div class="contact-info-item"><span class="ci-icon">💬</span><div><div class="ci-label">WhatsApp</div><div class="ci-value">+880 1XXXXXXXXX</div></div></div>
+        <div class="contact-info-item"><span class="ci-icon">🕐</span><div><div class="ci-label">Business Hours</div><div class="ci-value">24/7 — We never sleep</div></div></div>
+      </div>
+      <div class="contact-form-card glass-card" style="padding:28px;">
+        <h3 style="margin-bottom:20px;">Send a Message</h3>
+        <div class="form-group"><label>Name</label><input type="text" id="contact-name" placeholder="Your name"></div>
+        <div class="form-group"><label>Email</label><input type="email" id="contact-email" placeholder="your@email.com"></div>
+        <div class="form-group"><label>Subject</label><input type="text" id="contact-subject" placeholder="How can we help?"></div>
+        <div class="form-group"><label>Message</label><textarea id="contact-message" placeholder="Your message..."></textarea></div>
+        <button class="btn btn-primary btn-block" onclick="submitContact()">Send Message</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================== FAQ PAGE ======================== -->
+<section class="view-section" id="view-faq">
+  <div class="container section-padding">
+    <div class="breadcrumbs"><a href="#home" onclick="navigateTo('home')">Home</a><span class="bc-sep">›</span><span>FAQ</span></div>
+    <div class="section-header"><h2>Frequently Asked Questions</h2><p>Everything you need to know about our platform</p></div>
+    <div class="faq-list" id="faq-full-list">
+      <!-- Populated by JS (larger set) -->
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================== BLOG ======================== -->
+<section class="view-section" id="view-blog">
+  <div class="container section-padding">
+    <div class="breadcrumbs"><a href="#home" onclick="navigateTo('home')">Home</a><span class="bc-sep">›</span><span>Blog</span></div>
+    <div class="section-header"><h2>Blog & Guides</h2><p>Helpful articles, tutorials, and product guides</p></div>
+    <div class="blog-grid" id="blog-full-grid">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================== BLOG ARTICLE ======================== -->
+<section class="view-section" id="view-blog-article">
+  <div class="container section-padding">
+    <div class="breadcrumbs" id="ba-breadcrumbs"></div>
+    <div class="blog-article-layout">
+      <div class="blog-article-content" id="blog-article-content">
+        <!-- Populated by JS -->
+      </div>
+      <aside class="blog-sidebar">
+        <div class="sidebar-widget">
+          <h4>Categories</h4>
+          <div id="blog-sidebar-cats"></div>
+        </div>
+        <div class="sidebar-ad"><p>📢 Ad Space</p></div>
+        <div class="sidebar-widget">
+          <h4>Popular Articles</h4>
+          <div id="blog-sidebar-popular"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+
+<!-- ======================== LEGAL ======================== -->
+<section class="view-section" id="view-legal">
+  <div class="container section-padding">
+    <div class="breadcrumbs"><a href="#home" onclick="navigateTo('home')">Home</a><span class="bc-sep">›</span><span>Legal</span></div>
+    <h1 style="font-size:28px; font-weight:800; margin-bottom:24px;">Legal & Policies</h1>
+    <div class="legal-tabs" id="legal-tabs">
+      <button class="legal-tab active" onclick="switchLegalTab('privacy')">Privacy Policy</button>
+      <button class="legal-tab" onclick="switchLegalTab('terms')">Terms & Conditions</button>
+      <button class="legal-tab" onclick="switchLegalTab('refund')">Refund Policy</button>
+      <button class="legal-tab" onclick="switchLegalTab('delivery')">Delivery Policy</button>
+      <button class="legal-tab" onclick="switchLegalTab('cookie')">Cookie Policy</button>
+      <button class="legal-tab" onclick="switchLegalTab('disclaimer')">Disclaimer</button>
+      <button class="legal-tab" onclick="switchLegalTab('acceptable')">Acceptable Use</button>
+    </div>
+    <div class="legal-content" id="legal-content">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="site-footer" id="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo" style="margin-bottom:8px;"><div class="logo-icon">⚡</div><div><span>Tusher Gaming</span><span class="logo-text-sub">& Digital</span></div></div>
+        <p>Global Digital Products. Local Payments. Instant Delivery. Bangladesh's trusted digital marketplace.</p>
+        <div class="footer-social">
+          <a href="#" title="Facebook">📘</a>
+          <a href="#" title="Instagram">📸</a>
+          <a href="#" title="TikTok">🎵</a>
+          <a href="#" title="YouTube">📺</a>
+          <a href="#" title="Discord">🎮</a>
+          <a href="#" title="Telegram">✈️</a>
+          <a href="#" title="WhatsApp">💬</a>
+        </div>
+        <div class="footer-payments">
+          <div class="pay-badge">bKash</div>
+          <div class="pay-badge">Nagad</div>
+          <div class="pay-badge">Rocket</div>
+          <div class="pay-badge">Bank</div>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <a href="#home" onclick="navigateTo('home')">Home</a>
+        <a href="#products" onclick="navigateTo('products')">Shop</a>
+        <a href="#track" onclick="navigateTo('track')">Track Order</a>
+        <a href="#blog" onclick="navigateTo('blog')">Blog</a>
+        <a href="#about" onclick="navigateTo('about')">About</a>
+      </div>
+      <div class="footer-col">
+        <h4>Products</h4>
+        <a href="#products" onclick="navigateToCategory('gaming')">Gaming Top-Ups</a>
+        <a href="#products" onclick="navigateToCategory('subscriptions')">Subscriptions</a>
+        <a href="#products" onclick="navigateToCategory('giftcards')">Gift Cards</a>
+        <a href="#products" onclick="navigateToCategory('software')">Software</a>
+        <a href="#products" onclick="navigateToCategory('webservices')">Web Services</a>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <a href="#contact" onclick="navigateTo('contact')">Contact Us</a>
+        <a href="#faq" onclick="navigateTo('faq')">FAQ</a>
+        <a href="#dashboard" onclick="navigateTo('dashboard')">My Account</a>
+        <a href="https://wa.me/8801XXXXXXXXX" target="_blank">WhatsApp</a>
+      </div>
+      <div class="footer-col">
+        <h4>Policies</h4>
+        <a href="#legal" onclick="navigateToLegal('privacy')">Privacy Policy</a>
+        <a href="#legal" onclick="navigateToLegal('terms')">Terms & Conditions</a>
+        <a href="#legal" onclick="navigateToLegal('refund')">Refund Policy</a>
+        <a href="#legal" onclick="navigateToLegal('delivery')">Delivery Policy</a>
+        <a href="#legal" onclick="navigateToLegal('cookie')">Cookie Policy</a>
+      </div>
+    </div>
+    <div class="footer-trust">
+      <span>✅ Verified Business</span>
+      <span>🔒 Secure Payments</span>
+      <span>⚡ Fast Delivery</span>
+      <span>🎧 Customer Support</span>
+      <span>📦 Order Tracking</span>
+      <span>🛡️ Privacy Protection</span>
+    </div>
+    <div class="footer-bottom">
+      © 2026 Tusher Gaming & Digital. All Rights Reserved. Global Digital Products. Local Payments. Instant Delivery.
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

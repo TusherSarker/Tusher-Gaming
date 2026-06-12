@@ -1,0 +1,11 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "C:\\Users\\tusha.TUSHER-PC\\.gemini\\antigravity-ide\\brain\\**"
+    ]
+  }
+}

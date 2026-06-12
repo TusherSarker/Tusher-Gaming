@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Tusher Gaming & Digital</title>
+  <meta name="theme-color" content="#0B1120">
+  <link rel="stylesheet" href="admin.css">
+  <!-- Chart.js CDN for beautiful analytics graphs -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- Particle Background Canvas -->
+<canvas id="admin-particle-canvas"></canvas>
+
+<!-- Toast Alerts Container -->
+<div class="toast-container" id="admin-toast-container"></div>
+
+<!-- ============================================================
+     ADMIN AUTHENTICATION SYSTEM (LOGIN/RESET/2FA)
+     ============================================================ -->
+<div class="auth-wrapper" id="auth-wrapper">
+  <div class="auth-card glass-card">
+    <div class="auth-header">
+      <div class="auth-logo">⚡</div>
+      <h2>Tusher Gaming</h2>
+      <p class="auth-subtitle">Admin Operations Portal</p>
+    </div>
+
+    <!-- Login Form View -->
+    <div class="auth-view" id="view-login">
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" required placeholder="admin@tushergaming.com" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" required placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <div class="form-row">
+          <label class="checkbox-container">
+            <input type="checkbox" id="login-remember">
+            <span class="checkmark"></span>
+            Remember me
+          </label>
+          <a href="#" onclick="switchAuthView('reset')" class="forgot-link">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">🔒 Secure Log In</button>
+      </form>
+    </div>
+
+    <!-- 2FA Code Verification View -->
+    <div class="auth-view hidden" id="view-2fa">
+      <div class="twofa-intro">
+        <p>A verification code has been sent to <span id="twofa-target-email" style="font-weight: 600; color: #a855f7;">your administrator email</span>. Enter the 6-digit code below.</p>
+        <span class="mock-code-hint" id="mock-code-hint"></span>
+      </div>
+      <form id="twofa-form" onsubmit="handle2FAVerify(event)">
+        <div class="twofa-inputs">
+          <input type="text" maxlength="1" class="twofa-digit" required pattern="[0-9]">
+          <input type="text" maxlength="1" class="twofa-digit" required pattern="[0-9]">
+          <input type="text" maxlength="1" class="twofa-digit" required pattern="[0-9]">
+          <input type="text" maxlength="1" class="twofa-digit" required pattern="[0-9]">
+          <input type="text" maxlength="1" class="twofa-digit" required pattern="[0-9]">
+          <input type="text" maxlength="1" class="twofa-digit" required pattern="[0-9]">
+        </div>
+        <button type="submit" class="btn btn-success btn-block">Confirm Verification</button>
+      </form>
+      <div class="auth-footer-link">
+        <a href="#" onclick="switchAuthView('login')">← Back to Log In</a>
+      </div>
+    </div>
+
+    <!-- Password Reset Request View -->
+    <div class="auth-view hidden" id="view-reset">
+      <div class="reset-intro">
+        <p>Enter your administrator email address. We'll send instructions to reset your secure password.</p>
+      </div>
+      <form id="reset-form" onsubmit="handleResetRequest(event)">
+        <div class="form-group">
+          <label for="reset-email">Admin Email Address</label>
+          <input type="email" id="reset-email" required placeholder="admin@tushergaming.com">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Send Reset Link</button>
+      </form>
+      <div class="auth-footer-link">
+        <a href="#" onclick="switchAuthView('login')">← Back to Log In</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     ADMIN DASHBOARD SHELL (AUTHENTICATED ONLY)
+     ============================================================ -->
+<div class="admin-shell hidden" id="admin-shell">
+  
+  <!-- Left Side Drawer Navigation -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">⚡</div>
+      <div class="sidebar-title">
+        <span>TGD Operations</span>
+        <span class="role-badge" id="shell-role">Super Admin</span>
+      </div>
+    </div>
+    
+    <nav class="sidebar-nav">
+      <button class="nav-item active" onclick="switchPanel('overview')" data-panel="overview">📊 Overview</button>
+      <button class="nav-item" onclick="switchPanel('orders')" data-panel="orders">📦 Order Management</button>
+      <button class="nav-item" onclick="switchPanel('customers')" data-panel="customers">👥 Customers Database</button>
+      <button class="nav-item" onclick="switchPanel('products')" data-panel="products">🛍️ Product Catalog</button>
+      <button class="nav-item" onclick="switchPanel('payments')" data-panel="payments">💳 Payment Processing</button>
+      <button class="nav-item" onclick="switchPanel('tickets')" data-panel="tickets">🎫 Support Ticket Hub</button>
+      <button class="nav-item" onclick="switchPanel('loyalty')" data-panel="loyalty">🏆 Loyalty Tiers</button>
+      <button class="nav-item" onclick="switchPanel('referrals')" data-panel="referrals">🤝 Referral Campaigns</button>
+      <button class="nav-item" onclick="switchPanel('coupons')" data-panel="coupons">🏷️ Coupons & Promos</button>
+      <button class="nav-item" onclick="switchPanel('cms')" data-panel="cms">📝 Content (CMS)</button>
+      <button class="nav-item" onclick="switchPanel('analytics')" data-panel="analytics">📈 Advanced Analytics</button>
+      <button class="nav-item" onclick="switchPanel('settings')" data-panel="settings">⚙️ System Settings</button>
+      <button class="nav-item" onclick="switchPanel('security')" data-panel="security">🛡️ Security & Audits</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="current-user" id="current-user-info">
+        <span class="user-avatar">👤</span>
+        <div class="user-details">
+          <span class="username" id="shell-username">Admin User</span>
+          <span class="user-email" id="shell-email">admin@tushergaming.com</span>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="handleLogout()" title="Log out operations session">Log Out 🚪</button>
+    </div>
+  </aside>
+
+  <!-- Main Section Body Content -->
+  <main class="admin-main">
+    
+    <!-- Shell Top Bar Header -->
+    <header class="admin-topbar">
+      <div class="topbar-search">
+        <span>🔍</span>
+        <input type="text" placeholder="Search orders, tickets, transaction IDs, customers..." oninput="handleGlobalSearch(this.value)">
+        <div class="global-search-results hidden" id="global-search-results"></div>
+      </div>
+      
+      <div class="topbar-actions">
+        <!-- Store Link -->
+        <a href="index.html" class="topbar-btn" title="View Public Store">🛍️ View Store</a>
+
+        <!-- Notifications -->
+        <div class="topbar-dropdown" id="dropdown-notifications">
+          <button class="topbar-btn relative" onclick="toggleDropdown('notifications')">
+            🔔<span class="badge" id="notifications-count"></span>
+          </button>
+          <div class="dropdown-menu dropdown-menu-right" id="notifications-menu">
+            <div class="dropdown-header">
+              <h4>System Alerts</h4>
+              <button onclick="clearNotifications()">Clear All</button>
+            </div>
+            <div class="dropdown-items" id="notifications-list">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Profile details -->
+        <div class="topbar-dropdown" id="dropdown-profile">
+          <button class="topbar-btn" onclick="toggleDropdown('profile')">👤</button>
+          <div class="dropdown-menu dropdown-menu-right" style="width: 220px;">
+            <div class="profile-dropdown-header">
+              <strong id="prof-dropdown-name">Super Admin</strong>
+              <span id="prof-dropdown-role">Manager</span>
+            </div>
+            <a href="#" onclick="switchPanel('settings')">⚙️ Account Settings</a>
+            <a href="#" onclick="switchPanel('security')">🛡️ Security Logs</a>
+            <hr>
+            <a href="#" onclick="handleLogout()" style="color: var(--color-danger);">🚪 Logout Session</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Content Workspace -->
+    <div class="admin-content-pane">
+
+      <!-- ======================== PANEL: OVERVIEW ======================== -->
+      <section class="pane-section active" id="pane-overview">
+        <div class="pane-header">
+          <h2>Operations Dashboard</h2>
+          <p>Real-time analytics and transaction stats</p>
+        </div>
+
+        <!-- Grid of KPI statistics -->
+        <div class="kpi-grid" id="kpi-grid">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Charts panel -->
+        <div class="charts-layout">
+          <div class="chart-card glass-card">
+            <h3>Revenue Growth (BDT)</h3>
+            <div class="chart-wrapper">
+              <canvas id="chart-revenue"></canvas>
+            </div>
+          </div>
+          <div class="chart-card glass-card">
+            <h3>Distribution by Category</h3>
+            <div class="chart-wrapper">
+              <canvas id="chart-category"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom feeds -->
+        <div class="feeds-layout">
+          <div class="feed-card glass-card">
+            <h3>Recent Orders Feed</h3>
+            <div class="feed-items" id="recent-orders-list">
+              <!-- Rendered by JS -->
+            </div>
+            <button class="feed-more-btn" onclick="switchPanel('orders')">Manage All Orders →</button>
+          </div>
+          <div class="feed-card glass-card">
+            <h3>Top Selling Products</h3>
+            <div class="top-products-list" id="top-products-list">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== PANEL: ORDERS ======================== -->
+      <section class="pane-section" id="pane-orders">
+        <div class="pane-header">
+          <h2>Order Management</h2>
+          <p>Process, filter, and inspect client purchases</p>
+        </div>
+
+        <!-- Filter bar -->
+        <div class="filter-card glass-card">
+          <div class="filter-row">
+            <input type="text" id="order-search-input" placeholder="Search Order ID, name, email..." oninput="applyOrderFilters()">
+            <select id="order-filter-status" onchange="applyOrderFilters()">
+              <option value="all">All Statuses</option>
+              <option value="pending">Pending</option>
+              <option value="payment-verification">Payment Verification</option>
+              <option value="processing">Processing</option>
+              <option value="completed">Completed</option>
+              <option value="refunded">Refunded</option>
+              <option value="cancelled">Cancelled</option>
+              <option value="failed">Failed</option>
+            </select>
+            <select id="order-filter-payment" onchange="applyOrderFilters()">
+              <option value="all">All Payments</option>
+              <option value="bkash">bKash</option>
+              <option value="nagad">Nagad</option>
+              <option value="rocket">Rocket</option>
+              <option value="bank">Bank Transfer</option>
+            </select>
+            <select id="order-filter-date" onchange="applyOrderFilters()">
+              <option value="all">All Time</option>
+              <option value="today">Today</option>
+              <option value="week">This Week</option>
+              <option value="month">This Month</option>
+            </select>
+          </div>
+          <div class="bulk-row">
+            <div class="selected-count" id="order-bulk-count">0 items selected</div>
+            <button class="btn btn-secondary btn-sm" onclick="bulkOrderAction('status', 'processing')">Set Processing</button>
+            <button class="btn btn-success btn-sm" onclick="bulkOrderAction('status', 'completed')">Set Complete</button>
+            <button class="btn btn-outline btn-sm" onclick="bulkExportCSV()">Export Selection</button>
+            <button class="btn btn-danger btn-sm" onclick="bulkOrderAction('delete')">Delete Selected</button>
+          </div>
+        </div>
+
+        <!-- Data table -->
+        <div class="table-card glass-card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th width="40"><input type="checkbox" id="order-select-all" onclick="toggleSelectAllOrders(this)"></th>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Product Details</th>
+                  <th>Value</th>
+                  <th>Method</th>
+                  <th>Status</th>
+                  <th>Created Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="orders-table-body">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== PANEL: CUSTOMERS ======================== -->
+      <section class="pane-section" id="pane-customers">
+        <div class="pane-header">
+          <h2>Customers Database</h2>
+          <p>View registered clients, loyalty profiles, and LTV</p>
+        </div>
+
+        <!-- Filter and Search -->
+        <div class="filter-card glass-card">
+          <div class="filter-row" style="grid-template-columns: 2fr 1fr;">
+            <input type="text" id="customer-search-input" placeholder="Search customer name, email, phone..." oninput="applyCustomerFilters()">
+            <select id="customer-filter-tier" onchange="applyCustomerFilters()">
+              <option value="all">All Tiers</option>
+              <option value="bronze">Bronze</option>
+              <option value="silver">Silver</option>
+              <option value="gold">Gold</option>
+              <option value="vip">VIP</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-card glass-card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Customer Name</th>
+                  <th>Email</th>
+                  <th>Phone Number</th>
+                  <th>Loyalty Tier</th>
+                  <th>Loyalty Points</th>
+                  <th>Total Orders</th>
+                  <th>Lifetime Value</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="customers-table-body">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== PANEL: PRODUCTS ======================== -->
+      <section class="pane-section" id="pane-products">
+        <div class="pane-header">
+          <div class="pane-header-actions">
+            <div>
+              <h2>Product Catalog</h2>
+              <p>Manage gaming top-ups and subscriptions items</p>
+            </div>
+            <button class="btn btn-primary" onclick="openProductModal()">➕ Create Product</button>
+          </div>
+        </div>
+
+        <!-- Category Grid Filters -->
+        <div class="filter-card glass-card">
+          <div class="filter-row" style="grid-template-columns: 2fr 1fr;">
+            <input type="text" id="product-search-input" placeholder="Search product name..." oninput="applyProductFilters()">
+            <select id="product-filter-cat" onchange="applyProductFilters()">
+              <option value="all">All Categories</option>
+              <option value="gaming">Gaming Top-Ups</option>
+              <option value="subscriptions">Premium Subscriptions</option>
+              <option value="giftcards">Gift Cards</option>
+              <option value="software">Software Licenses</option>
+              <option value="webservices">Web Services</option>
+              <option value="digital">Digital Services</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Product Table -->
+        <div class="table-card glass-card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Emoji</th>
+                  <th>Product ID</th>
+                  <th>Product Name</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Delivery</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="products-table-body">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== PANEL: PAYMENTS ======================== -->
+      <section class="pane-section" id="pane-payments">
+        <div class="pane-header">
+          <h2>Payment Processing</h2>
+          <p>Monitor transactions and verify local bKash/Nagad/Rocket SMS records</p>
+        </div>
+
+        <!-- KPI details -->
+        <div class="stats-mini-grid">
+          <div class="stat-mini-card glass-card">
+            <h4>Daily Transactions</h4>
+            <span id="pay-stat-daily">৳0</span>
+          </div>
+          <div class="stat-mini-card glass-card">
+            <h4>Weekly Transactions</h4>
+            <span id="pay-stat-weekly">৳0</span>
+          </div>
+          <div class="stat-mini-card glass-card">
+            <h4>Monthly Transactions</h4>
+            <span id="pay-stat-monthly">৳0</span>
+          </div>
+          <div class="stat-mini-card glass-card">
+            <h4>Failed Payments</h4>
+            <span id="pay-stat-failed">0</span>
+          </div>
+        </div>
+
+        <!-- Verify transaction search log -->
+        <div class="filter-card glass-card">
+          <div class="filter-row" style="grid-template-columns: 2fr 1fr;">
+            <input type="text" id="payment-search-input" placeholder="Search Transaction ID, Order ID..." oninput="applyPaymentFilters()">
+            <select id="payment-filter-method" onchange="applyPaymentFilters()">
+              <option value="all">All Methods</option>
+              <option value="bkash">bKash</option>
+              <option value="nagad">Nagad</option>
+              <option value="rocket">Rocket</option>
+              <option value="bank">Bank Transfer</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-card glass-card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Transaction ID</th>
+                  <th>Order ID</th>
+                  <th>Customer Name</th>
+                  <th>Payment Type</th>
+                  <th>Amount</th>
+                  <th>Created Date</th>
+                  <th>Verification</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="payments-table-body">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== PANEL: TICKETS ======================== -->
+      <section class="pane-section" id="pane-tickets">
+        <div class="pane-header">
+          <h2>Support Ticket Hub</h2>
+          <p>Communicate with clients and resolve complaints</p>
+        </div>
+
+        <div class="tickets-split-layout">
+          <!-- Sidebar: tickets list -->
+          <div class="tickets-sidebar glass-card">
+            <div class="tickets-sidebar-header">
+              <select id="ticket-filter-status" onchange="renderTicketsList()">
+                <option value="all">All Statuses</option>
+                <option value="open">Open</option>
+                <option value="pending">Pending</option>
+                <option value="resolved">Resolved</option>
+                <option value="closed">Closed</option>
+              </select>
+            </div>
+            <div class="tickets-sidebar-items" id="ticket-sidebar-list">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Chat detail -->
+          <div class="ticket-chat-area glass-card" id="ticket-chat-area">
+            <div class="ticket-chat-empty">
+              <span>🎫</span>
+              <p>Select a support ticket from the sidebar to view full thread, assign agents, and respond to the customer.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== PANEL: LOYALTY ======================== -->
+      <section class="pane-section" id="pane-loyalty">
+        <div class="pane-header">
+          <h2>Loyalty Program Manager</h2>
+          <p>Customize points multipliers, member tiers, and distribute rewards</p>
+        </div>
+
+        <div class="loyalty-split-layout">
+          <!-- Config card -->
+          <div class="loyalty-config-card glass-card">
+            <h3>Configuration Rules</h3>
+            <form id="loyalty-rules-form" onsubmit="saveLoyaltyRules(event)">
+              <div class="form-group">
+                <label>Points Earn Rate (per BDT 100 spent)</label>
+                <input type="number" id="loy-rule-earn-rate" value="10" required>
+              </div>
+              <div class="form-group">
+                <label>Redemption Cash Value (per 100 points in BDT)</label>
+                <input type="number" id="loy-rule-redeem-val" value="20" required>
+              </div>
+              <h4 style="margin: 20px 0 10px; color: var(--color-primary-light);">VIP Tier Thresholds (Orders Required)</h4>
+              <div class="form-group">
+                <label>Silver Tier Threshold</label>
+                <input type="number" id="loy-rule-silver" value="3" required>
+              </div>
+              <div class="form-group">
+                <label>Gold Tier Threshold</label>
+                <input type="number" id="loy-rule-gold" value="10" required>
+              </div>
+              <div class="form-group">
+                <label>VIP Tier Threshold</label>
+                <input type="number" id="loy-rule-vip" value="25" required>
+              </div>
+              <button type="submit" class="btn btn-primary">Update Rules</button>
+            </form>
+          </div>
+
+          <!-- Distribution Stats -->
+          <div class="loyalty-dashboard glass-card">
+            <h3>Tier Distribution</h3>
+            <div class="distribution-bars" id="loyalty-tier-bars">
+              <!-- Rendered by JS -->
+            </div>
+            
+            <h3 style="margin-top: 30px;">Top Loyal Customers</h3>
+            <div class="loyal-customers-list" id="loyal-customers-list">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== PANEL: REFERRALS ======================== -->
+      <section class="pane-section" id="pane-referrals">
+        <div class="pane-header">
+          <h2>Referral Campaigns</h2>
+          <p>Track referral codes, user signups, and distribute credits</p>
+        </div>
+
+        <div class="referrals-split-layout">
+          <div class="referrals-config glass-card">
+            <h3>Campaign Settings</h3>
+            <form id="referral-campaign-form" onsubmit="saveReferralCampaign(event)">
+              <div class="form-group">
+                <label>Referrer Reward Amount (BDT)</label>
+                <input type="number" id="ref-reward-amt" value="25" required>
+              </div>
+              <div class="form-group">
+                <label>Referred Friend Discount (Percentage)</label>
+                <input type="number" id="ref-friend-disc" value="10" required>
+              </div>
+              <div class="form-group">
+                <label>Campaign Status</label>
+                <select id="ref-campaign-status">
+                  <option value="active">Active</option>
+                  <option value="paused">Paused</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Campaign Settings</button>
+            </form>
+          </div>
+
+          <div class="referrals-stats glass-card">
+            <h3>Referral Leaderboard</h3>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Customer</th>
+                    <th>Referrals</th>
+                    <th>Earned (BDT)</th>
+                  </tr>
+                </thead>
+                <tbody id="referral-leaderboard-body">
+                  <!-- Rendered by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== PANEL: COUPONS ======================== -->
+      <section class="pane-section" id="pane-coupons">
+        <div class="pane-header">
+          <div class="pane-header-actions">
+            <div>
+              <h2>Coupons & Promotions</h2>
+              <p>Create discount campaigns and marketing codes</p>
+            </div>
+            <button class="btn btn-primary" onclick="openCouponModal()">➕ Create Coupon</button>
+          </div>
+        </div>
+
+        <!-- Coupon Database -->
+        <div class="table-card glass-card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Coupon Code</th>
+                  <th>Discount Type</th>
+                  <th>Value</th>
+                  <th>Rules / Exclusions</th>
+                  <th>Uses</th>
+                  <th>Max Uses</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="coupons-table-body">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== PANEL: CMS ======================== -->
+      <section class="pane-section" id="pane-cms">
+        <div class="pane-header">
+          <h2>Content Management System (CMS)</h2>
+          <p>Edit homepage announcements, FAQ tables, and blog posts</p>
+        </div>
+
+        <div class="cms-tabs">
+          <button class="cms-tab active" onclick="switchCMSTab('announcements')" data-cmstab="announcements">Announcement Bar</button>
+          <button class="cms-tab" onclick="switchCMSTab('faqs')" data-cmstab="faqs">FAQs Catalog</button>
+          <button class="cms-tab" onclick="switchCMSTab('blog')" data-cmstab="blog">Blog Articles</button>
+          <button class="cms-tab" onclick="switchCMSTab('policies')" data-cmstab="policies">Policies Editor</button>
+        </div>
+
+        <!-- CMS Panel: Announcements -->
+        <div class="cms-panel active" id="cms-announcements">
+          <div class="cms-editor-card glass-card">
+            <h3>Edit Top Announcement Ticker</h3>
+            <form onsubmit="saveCMSAnnouncement(event)">
+              <div class="form-group">
+                <label>Ticker Items (One per line)</label>
+                <textarea id="cms-announcement-text" rows="5" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-success">Update Store Ticker</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- CMS Panel: FAQs -->
+        <div class="cms-panel" id="cms-faqs">
+          <div class="cms-grid-layout">
+            <div class="cms-item-form glass-card">
+              <h3 id="faq-form-title">Add New FAQ Item</h3>
+              <form id="faq-cms-form" onsubmit="saveCMSFAQ(event)">
+                <input type="hidden" id="faq-edit-index" value="-1">
+                <div class="form-group">
+                  <label>Question</label>
+                  <input type="text" id="faq-cms-q" required placeholder="How do I pay?">
+                </div>
+                <div class="form-group">
+                  <label>Answer</label>
+                  <textarea id="faq-cms-a" rows="4" required placeholder="We accept local wallets..."></textarea>
+                </div>
+                <div class="form-row">
+                  <button type="submit" class="btn btn-primary">Save FAQ</button>
+                  <button type="button" class="btn btn-secondary" onclick="resetFAQForm()">Clear</button>
+                </div>
+              </form>
+            </div>
+            <div class="cms-list-display glass-card">
+              <h3>Existing FAQ Database</h3>
+              <div class="faq-cms-list" id="faq-cms-list">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CMS Panel: Blog -->
+        <div class="cms-panel" id="cms-blog">
+          <div class="cms-grid-layout">
+            <div class="cms-item-form glass-card">
+              <h3 id="blog-form-title">Create Blog Article</h3>
+              <form id="blog-cms-form" onsubmit="saveCMSBlog(event)">
+                <input type="hidden" id="blog-edit-id" value="">
+                <div class="form-group">
+                  <label>Article Title</label>
+                  <input type="text" id="blog-cms-title" required placeholder="How to buy UC...">
+                </div>
+                <div class="form-group">
+                  <label>Category Tag</label>
+                  <input type="text" id="blog-cms-cat" required placeholder="Gaming">
+                </div>
+                <div class="form-group">
+                  <label>Excerpt Summary</label>
+                  <input type="text" id="blog-cms-excerpt" required placeholder="A brief preview of the post...">
+                </div>
+                <div class="form-group">
+                  <label>Emoji Icon Thumb</label>
+                  <input type="text" id="blog-cms-icon" required placeholder="🎮">
+                </div>
+                <div class="form-group">
+                  <label>Body Content (HTML/Markdown)</label>
+                  <textarea id="blog-cms-content" rows="8" required placeholder="<h2>Heading</h2><p>Article body...</p>"></textarea>
+                </div>
+                <div class="form-row">
+                  <button type="submit" class="btn btn-primary">Publish Post</button>
+                  <button type="button" class="btn btn-secondary" onclick="resetBlogForm()">Clear</button>
+                </div>
+              </form>
+            </div>
+            <div class="cms-list-display glass-card">
+              <h3>Blog Articles Directory</h3>
+              <div class="blog-cms-list" id="blog-cms-list">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CMS Panel: Policies -->
+        <div class="cms-panel" id="cms-policies">
+          <div class="cms-editor-card glass-card">
+            <h3>Edit Terms & Policies</h3>
+            <div class="form-row" style="margin-bottom: 20px;">
+              <select id="cms-policy-select" onchange="loadCMSPolicy()">
+                <option value="privacy">Privacy Policy</option>
+                <option value="terms">Terms & Conditions</option>
+                <option value="refund">Refund Policy</option>
+                <option value="delivery">Delivery Policy</option>
+                <option value="cookie">Cookie Policy</option>
+              </select>
+            </div>
+            <form onsubmit="saveCMSPolicy(event)">
+              <div class="form-group">
+                <label>Page Title</label>
+                <input type="text" id="cms-policy-title" required>
+              </div>
+              <div class="form-group">
+                <label>Page Content (HTML)</label>
+                <textarea id="cms-policy-content" rows="12" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-success">Save Policy Changes</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== PANEL: ANALYTICS ======================== -->
+      <section class="pane-section" id="pane-analytics">
+        <div class="pane-header">
+          <h2>Advanced Analytics</h2>
+          <p>Inspect conversions, customer retention indices, and marketing campaigns</p>
+        </div>
+
+        <div class="analytics-metrics-grid">
+          <div class="metric-trend-card glass-card">
+            <h4>Conversion Rate</h4>
+            <span class="value">4.82%</span>
+            <span class="trend positive">▲ +0.65% vs last week</span>
+          </div>
+          <div class="metric-trend-card glass-card">
+            <h4>Customer Retention Rate</h4>
+            <span class="value">78.4%</span>
+            <span class="trend positive">▲ +1.2% vs last month</span>
+          </div>
+          <div class="metric-trend-card glass-card">
+            <h4>Average Order Value</h4>
+            <span class="value" id="analytics-aov">৳0</span>
+            <span class="trend neutral">Steady</span>
+          </div>
+        </div>
+
+        <div class="analytics-chart-large glass-card" style="margin-bottom: 30px;">
+          <h3>Detailed Revenue vs Profit Forecast</h3>
+          <div class="chart-wrapper-large">
+            <canvas id="chart-analytics-large"></canvas>
+          </div>
+        </div>
+
+        <div class="charts-layout">
+          <div class="chart-card glass-card">
+            <h3>Customer Acquisition Growth</h3>
+            <div class="chart-wrapper">
+              <canvas id="chart-analytics-customers"></canvas>
+            </div>
+          </div>
+          <div class="chart-card glass-card">
+            <h3>Coupon Campaign Conversions</h3>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Revenue Generated</th>
+                    <th>Total Orders</th>
+                  </tr>
+                </thead>
+                <tbody id="analytics-coupon-conversions">
+                  <!-- Rendered by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== PANEL: SETTINGS ======================== -->
+      <section class="pane-section" id="pane-settings">
+        <div class="pane-header">
+          <h2>System Settings</h2>
+          <p>Modify business info, merchant wallets, support mailboxes, and SEO tags</p>
+        </div>
+
+        <form onsubmit="saveSystemSettings(event)">
+          <div class="settings-grid">
+            <!-- Col 1: Business Details -->
+            <div class="settings-card glass-card">
+              <h3>Business Information</h3>
+              <div class="form-group">
+                <label>Marketplace Name</label>
+                <input type="text" id="set-biz-name" value="Tusher Gaming & Digital" required>
+              </div>
+              <div class="form-group">
+                <label>Admin Operations Email</label>
+                <input type="email" id="set-biz-email-admin" value="admin@tushergaming.com" required>
+              </div>
+              <div class="form-group">
+                <label>Support Helpdesk Email</label>
+                <input type="email" id="set-biz-email-support" value="support@tushergaming.com" required>
+              </div>
+              <div class="form-group">
+                <label>Orders Processing Email</label>
+                <input type="email" id="set-biz-email-orders" value="orders@tushergaming.com" required>
+              </div>
+              <div class="form-group">
+                <label>Billing & Accounting Email</label>
+                <input type="email" id="set-biz-email-billing" value="billing@tushergaming.com" required>
+              </div>
+            </div>
+
+            <!-- Col 2: Wallets and SEO -->
+            <div class="settings-card glass-card">
+              <h3>Payment & Gateway Numbers</h3>
+              <div class="form-group">
+                <label>bKash Merchant Wallet Number</label>
+                <input type="text" id="set-pay-bkash" value="+880 1712-345678" required>
+              </div>
+              <div class="form-group">
+                <label>Nagad Personal Wallet Number</label>
+                <input type="text" id="set-pay-nagad" value="+880 1812-345678" required>
+              </div>
+              <div class="form-group">
+                <label>Rocket Agent Wallet Number</label>
+                <input type="text" id="set-pay-rocket" value="+880 1912-345678-0" required>
+              </div>
+              <div class="form-group">
+                <label>Bank Account Number Details</label>
+                <input type="text" id="set-pay-bank" value="Tusher Gaming Ltd, AC: 1029384756, Dutch-Bangla Bank" required>
+              </div>
+              
+              <h3 style="margin-top: 24px;">Storefront Search Optimization (SEO)</h3>
+              <div class="form-group">
+                <label>Meta Description</label>
+                <input type="text" id="set-seo-desc" value="Get premium subscriptions, gaming top-ups, gift cards, and digital services using bKash, Nagad, and Rocket." required>
+              </div>
+            </div>
+          </div>
+          
+          <div style="margin-top: 24px; text-align: right;">
+            <button type="submit" class="btn btn-success btn-lg">💾 Save Global Configurations</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ======================== PANEL: SECURITY ======================== -->
+      <section class="pane-section" id="pane-security">
+        <div class="pane-header">
+          <h2>Security Panel & Audit Logs</h2>
+          <p>Inspect login attempts, actions logged, and set connection blocks</p>
+        </div>
+
+        <div class="security-split-layout">
+          <!-- Rate Limiter Settings -->
+          <div class="security-rules glass-card">
+            <h3>Firewall & System Security</h3>
+            <form onsubmit="saveSecurityConfig(event)">
+              <div class="form-group">
+                <label>Max Login Failures before Block</label>
+                <input type="number" id="sec-max-failures" value="5" required>
+              </div>
+              <div class="form-group">
+                <label>Lockout Duration (Minutes)</label>
+                <input type="number" id="sec-lockout-time" value="30" required>
+              </div>
+              <div class="form-group">
+                <label>Required Session Inactivity Timeout (Minutes)</label>
+                <input type="number" id="sec-session-timeout" value="60" required>
+              </div>
+              <div class="form-row" style="margin-bottom: 20px;">
+                <label class="checkbox-container">
+                  <input type="checkbox" id="sec-require-2fa" checked>
+                  <span class="checkmark"></span>
+                  Enforce Two-Factor Auth for Admin roles
+                </label>
+              </div>
+              <button type="submit" class="btn btn-danger">Apply Security Protocols</button>
+            </form>
+          </div>
+
+          <!-- Audit Logs table -->
+          <div class="security-logs-card glass-card">
+            <h3>Operations Audit Trail</h3>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Ip Address</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="security-audit-body">
+                  <!-- Rendered by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- ============================================================
+     MODAL LAYOUTS (ORDER INFO, PRODUCT ADD/EDIT, COUPON ADD)
+     ============================================================ -->
+
+<!-- Modal: Order Inspector -->
+<div class="modal-overlay" id="modal-order" onclick="closeOrderModal(event)">
+  <div class="modal-card glass-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="modal-order-title">Inspect Order: TGD-2026-000001</h3>
+      <button class="modal-close" onclick="closeOrderModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-order-body">
+      <!-- Generated by JS -->
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeOrderModal()">Close Window</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Product Builder -->
+<div class="modal-overlay" id="modal-product" onclick="closeProductModal(event)">
+  <div class="modal-card glass-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="modal-product-title">Create Catalog Product</h3>
+      <button class="modal-close" onclick="closeProductModal()">✕</button>
+    </div>
+    <form id="product-form" onsubmit="saveProduct(event)">
+      <input type="hidden" id="prod-edit-id" value="">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Product Name</label>
+            <input type="text" id="prod-name" required placeholder="Netflix Premium">
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="prod-cat" required>
+              <option value="gaming">Gaming Top-Ups</option>
+              <option value="subscriptions">Premium Subscriptions</option>
+              <option value="giftcards">Gift Cards</option>
+              <option value="software">Software Licenses</option>
+              <option value="webservices">Web Services</option>
+              <option value="digital">Digital Services</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Regular Price (BDT)</label>
+            <input type="number" id="prod-price" required placeholder="350">
+          </div>
+          <div class="form-group">
+            <label>Promo Sale Price (BDT, Optional)</label>
+            <input type="number" id="prod-saleprice" placeholder="320">
+          </div>
+          <div class="form-group">
+            <label>Emoji Icon representation</label>
+            <input type="text" id="prod-emoji" required placeholder="📺" style="text-align: center;">
+          </div>
+          <div class="form-group">
+            <label>Estimated Delivery Time</label>
+            <input type="text" id="prod-delivery" required placeholder="10-30 Minutes">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Product Description Summary</label>
+          <textarea id="prod-desc" rows="3" required placeholder="Details about subscription profiles, options, or activation methods..."></textarea>
+        </div>
+        
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Featured Flag badge</label>
+            <select id="prod-badge">
+              <option value="">None</option>
+              <option value="best-seller">Best Seller</option>
+              <option value="popular">Popular</option>
+              <option value="fast-delivery">Fast Delivery</option>
+              <option value="new">New</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Purchase Requirements</label>
+            <select id="prod-requires" onchange="toggleProdReqLabel(this.value)">
+              <option value="false">No Game ID required</option>
+              <option value="true">Game ID required</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="form-group hidden" id="prod-req-label-group">
+          <label>Input Field Title & Placement</label>
+          <div class="form-row">
+            <input type="text" id="prod-req-label" placeholder="Player ID label" value="Player ID">
+            <input type="text" id="prod-req-placeholder" placeholder="Placeholder example" value="Enter your Player ID">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="submit" class="btn btn-success">💾 Save Product</button>
+        <button type="button" class="btn btn-secondary" onclick="closeProductModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Coupon Creator -->
+<div class="modal-overlay" id="modal-coupon" onclick="closeCouponModal(event)">
+  <div class="modal-card glass-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="modal-coupon-title">Generate Discount Code</h3>
+      <button class="modal-close" onclick="closeCouponModal()">✕</button>
+    </div>
+    <form id="coupon-form" onsubmit="saveCoupon(event)">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Coupon Code</label>
+            <input type="text" id="coup-code" required placeholder="WINTER50" style="text-transform: uppercase;">
+          </div>
+          <div class="form-group">
+            <label>Discount Type</label>
+            <select id="coup-type" onchange="toggleCouponTypeFields(this.value)">
+              <option value="fixed">Fixed Amount (BDT)</option>
+              <option value="percent">Percentage (%)</option>
+              <option value="free-fee">Free Processing Fee</option>
+            </select>
+          </div>
+          <div class="form-group" id="coup-value-group">
+            <label>Discount Value</label>
+            <input type="number" id="coup-value" required placeholder="50">
+          </div>
+          <div class="form-group">
+            <label>Max Redemption Uses</label>
+            <input type="number" id="coup-max" value="100" required>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label>Category Exclusion Rule (Optional)</label>
+          <select id="coup-cat">
+            <option value="all">Valid for All Categories</option>
+            <option value="gaming">Gaming Top-Ups Only</option>
+            <option value="subscriptions">Subscriptions Only</option>
+            <option value="giftcards">Gift Cards Only</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="submit" class="btn btn-success">💾 Generate Coupon</button>
+        <button type="button" class="btn btn-secondary" onclick="closeCouponModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+// ============================================================
+// TUSHER GAMING & DIGITAL — Firestore Security Rules
+// ============================================================
+// Deploy these rules in Firebase Console:
+// Project Settings → Firestore Rules
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ============================================================
+    // HELPER FUNCTIONS
+    // ============================================================
+    
+    // Check if user is authenticated
+    function isAuth() {
+      return request.auth != null;
+    }
+    
+    // Check if user is admin
+    function isAdmin() {
+      return request.auth != null && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'superadmin'];
+    }
+    
+    // Check if user owns the document
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+    
+    // Check if document exists
+    function docExists(path) {
+      return exists(path);
+    }
+    
+    // ============================================================
+    // USERS COLLECTION
+    // ============================================================
+    
+    match /users/{userId} {
+      // Users can read their own profile
+      allow read: if isAuth() && isOwner(userId);
+      
+      // Users can update their own profile (limited fields)
+      allow update: if isAuth() && isOwner(userId) &&
+        request.resource.data.keys().hasAll(['uid', 'email']) &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'uid', 'email']);
+      
+      // Only admins can read all users
+      allow list, read: if isAdmin();
+      
+      // Only system can create (via signup)
+      allow create: if request.auth.uid == userId &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.email == request.auth.token.email &&
+        request.resource.data.role == 'customer';
+    }
+    
+    // ============================================================
+    // ORDERS COLLECTION
+    // ============================================================
+    
+    match /orders/{orderId} {
+      // Users can read their own orders
+      allow read: if isAuth() && isOwner(resource.data.userId);
+      
+      // Admins can read all orders
+      allow read: if isAdmin();
+      
+      // Users can create new orders
+      allow create: if isAuth() && 
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.totalAmount > 0;
+      
+      // Only admins can update order status
+      allow update: if isAdmin() &&
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'deliveredAt', 'adminNotes', 'paymentStatus']));
+      
+      // Users can update their own order (limited fields)
+      allow update: if isAuth() && isOwner(resource.data.userId) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['notes', 'updatedAt']);
+      
+      allow list: if isAdmin();
+    }
+    
+    // ============================================================
+    // PRODUCTS COLLECTION
+    // ============================================================
+    
+    match /products/{productId} {
+      // Anyone can read active products
+      allow read: if resource.data.active == true;
+      
+      // Only admins can write products
+      allow write: if isAdmin();
+      
+      allow list: if true; // Public product list
+    }
+    
+    // ============================================================
+    // SUPPORT TICKETS COLLECTION
+    // ============================================================
+    
+    match /support_tickets/{ticketId} {
+      // Users can read their own tickets
+      allow read: if isAuth() && isOwner(resource.data.userId);
+      
+      // Admins can read all tickets
+      allow read: if isAdmin();
+      
+      // Users can create new tickets
+      allow create: if isAuth() &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.status == 'open';
+      
+      // Users can update their own tickets (limited fields)
+      allow update: if isAuth() && isOwner(resource.data.userId) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['message', 'tags', 'updatedAt']);
+      
+      // Admins can update tickets
+      allow update: if isAdmin();
+      
+      allow list: if isAdmin();
+    }
+    
+    // ============================================================
+    // NOTIFICATIONS COLLECTION
+    // ============================================================
+    
+    match /notifications/{notifId} {
+      // Users can read their own notifications
+      allow read: if isAuth() && isOwner(resource.data.userId);
+      
+      // System can create notifications
+      allow create: if request.auth == null; // System creates
+      
+      // Users can update their own notifications
+      allow update: if isAuth() && isOwner(resource.data.userId);
+      
+      allow list: if isAuth();
+    }
+    
+    // ============================================================
+    // REVIEWS COLLECTION
+    // ============================================================
+    
+    match /reviews/{reviewId} {
+      // Anyone can read reviews
+      allow read: if true;
+      
+      // Authenticated users can create reviews
+      allow create: if isAuth() &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.rating > 0 && request.resource.data.rating <= 5;
+      
+      // Users can update their own reviews
+      allow update: if isAuth() && isOwner(resource.data.userId);
+      
+      // Admins can delete inappropriate reviews
+      allow delete: if isAdmin();
+      
+      allow list: if true;
+    }
+    
+    // ============================================================
+    // COUPONS COLLECTION
+    // ============================================================
+    
+    match /coupons/{couponId} {
+      // Anyone can read active coupons
+      allow read: if resource.data.active == true;
+      
+      // Only admins can write coupons
+      allow write: if isAdmin();
+      
+      allow list: if true;
+    }
+    
+    // ============================================================
+    // ADMINS COLLECTION
+    // ============================================================
+    
+    match /admins/{adminId} {
+      // Only admins can read admin list
+      allow read: if isAdmin();
+      
+      // Only superadmin can manage admin users
+      allow write: if request.auth != null &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'superadmin';
+    }
+    
+    // ============================================================
+    // CATEGORIES COLLECTION
+    // ============================================================
+    
+    match /categories/{categoryId} {
+      // Anyone can read categories
+      allow read: if true;
+      
+      // Only admins can write
+      allow write: if isAdmin();
+      
+      allow list: if true;
+    }
+    
+    // ============================================================
+    // SETTINGS COLLECTION
+    // ============================================================
+    
+    match /settings/{document=**} {
+      // Only admins can read/write settings
+      allow read, write: if isAdmin();
+    }
+    
+    // ============================================================
+    // DELETED USERS (Backup)
+    // ============================================================
+    
+    match /deleted_users/{userId} {
+      // Only admins can read deleted user data (for compliance/recovery)
+      allow read: if isAdmin();
+      
+      // Only system can write
+      allow write: if false;
+    }
+    
+    // ============================================================
+    // RATE LIMITING & SECURITY
+    // ============================================================
+    
+    match /{document=**} {
+      // Deny everything not explicitly allowed
+      allow read, write: if false;
+    }
+  }
+}

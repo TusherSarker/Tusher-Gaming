@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account | Tusher Gaming & Digital</title>
+  <meta name="theme-color" content="#0B1120">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .dashboard-wrapper {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: 20px;
+      padding: 20px;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0B1120 0%, #1a1f3a 100%);
+    }
+
+    @media (max-width: 768px) {
+      .dashboard-wrapper {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .dashboard-sidebar {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      border-radius: 12px;
+      padding: 20px;
+      height: fit-content;
+      position: sticky;
+      top: 80px;
+    }
+
+    .user-profile-card {
+      text-align: center;
+      margin-bottom: 20px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+    }
+
+    .user-avatar {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #a855f7, #06b6d4);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin: 0 auto 10px;
+    }
+
+    .user-name {
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .user-email {
+      color: #999;
+      font-size: 12px;
+      margin-top: 5px;
+    }
+
+    .sidebar-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-item {
+      padding: 10px 12px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: #ddd;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.3s;
+      text-align: left;
+    }
+
+    .sidebar-item:hover {
+      background: rgba(168, 85, 247, 0.1);
+      border-color: rgba(168, 85, 247, 0.3);
+    }
+
+    .sidebar-item.active {
+      background: linear-gradient(135deg, #a855f7, #06b6d4);
+      border-color: #a855f7;
+      color: #fff;
+    }
+
+    .dashboard-content {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .content-panel {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      border-radius: 12px;
+      padding: 25px;
+      display: none;
+    }
+
+    .content-panel.active {
+      display: block;
+    }
+
+    .panel-title {
+      font-size: 20px;
+      color: #fff;
+      font-weight: 600;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .orders-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .order-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(168, 85, 247, 0.15);
+      border-radius: 8px;
+      padding: 15px;
+      transition: all 0.3s;
+    }
+
+    .order-card:hover {
+      background: rgba(168, 85, 247, 0.1);
+      border-color: rgba(168, 85, 247, 0.3);
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .order-id {
+      color: #a855f7;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .order-status {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-pending {
+      background: rgba(234, 179, 8, 0.2);
+      color: #fbbf24;
+    }
+
+    .status-processing {
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+    }
+
+    .status-completed {
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+    }
+
+    .status-failed {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+    }
+
+    .order-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      color: #ccc;
+      font-size: 12px;
+    }
+
+    .detail-row {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .detail-label {
+      color: #999;
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+
+    .detail-value {
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      color: #ddd;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      border-radius: 6px;
+      padding: 10px;
+      color: #fff;
+      font-size: 13px;
+    }
+
+    .form-group textarea {
+      grid-column: 1 / -1;
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #a855f7;
+      background: rgba(168, 85, 247, 0.1);
+    }
+
+    .btn-primary {
+      padding: 10px 20px;
+      background: linear-gradient(135deg, #a855f7, #06b6d4);
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 13px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(168, 85, 247, 0.3);
+    }
+
+    .btn-secondary {
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      border-radius: 6px;
+      color: #ddd;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(168, 85, 247, 0.1);
+    }
+
+    .logout-btn {
+      width: 100%;
+      padding: 10px;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 6px;
+      color: #fca5a5;
+      cursor: pointer;
+      font-size: 13px;
+      margin-top: 10px;
+      transition: all 0.3s;
+    }
+
+    .logout-btn:hover {
+      background: rgba(239, 68, 68, 0.2);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #999;
+    }
+
+    .empty-state-icon {
+      font-size: 40px;
+      margin-bottom: 10px;
+    }
+
+    .loading {
+      text-align: center;
+      color: #999;
+      padding: 20px;
+    }
+
+    .loyalty-card {
+      background: linear-gradient(135deg, #a855f7, #06b6d4);
+      border-radius: 12px;
+      padding: 20px;
+      color: #fff;
+      margin-bottom: 20px;
+    }
+
+    .loyalty-info {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .loyalty-stat {
+      text-align: center;
+    }
+
+    .loyalty-value {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .loyalty-label {
+      font-size: 12px;
+      opacity: 0.8;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <div class="dashboard-sidebar">
+    <div class="user-profile-card">
+      <div class="user-avatar" id="userAvatar">👤</div>
+      <div class="user-name" id="userName">Loading...</div>
+      <div class="user-email" id="userEmail">-</div>
+    </div>
+
+    <div class="sidebar-menu">
+      <button class="sidebar-item active" onclick="showPanel('orders')" data-panel="orders">
+        📦 My Orders
+      </button>
+      <button class="sidebar-item" onclick="showPanel('track')" data-panel="track">
+        🔍 Track Order
+      </button>
+      <button class="sidebar-item" onclick="showPanel('tickets')" data-panel="tickets">
+        🎫 Support Tickets
+      </button>
+      <button class="sidebar-item" onclick="showPanel('profile')" data-panel="profile">
+        ⚙️ Profile Settings
+      </button>
+      <button class="sidebar-item" onclick="showPanel('security')" data-panel="security">
+        🔐 Security
+      </button>
+    </div>
+
+    <button class="logout-btn" onclick="handleLogout()">Logout</button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="dashboard-content">
+    
+    <!-- Orders Panel -->
+    <div id="panel-orders" class="content-panel active">
+      <div class="panel-title">📦 My Orders</div>
+      
+      <div class="loyalty-card">
+        <h3>Your Loyalty Stats</h3>
+        <div class="loyalty-info">
+          <div class="loyalty-stat">
+            <div class="loyalty-value" id="loyaltyPoints">0</div>
+            <div class="loyalty-label">Points</div>
+          </div>
+          <div class="loyalty-stat">
+            <div class="loyalty-value" id="totalSpent">0</div>
+            <div class="loyalty-label">Total Spent</div>
+          </div>
+          <div class="loyalty-stat">
+            <div class="loyalty-value" id="orderCount">0</div>
+            <div class="loyalty-label">Orders</div>
+          </div>
+          <div class="loyalty-stat">
+            <div class="loyalty-value" id="loyaltyTier">-</div>
+            <div class="loyalty-label">Tier</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="ordersList" class="orders-list">
+        <div class="loading">Loading orders...</div>
+      </div>
+    </div>
+
+    <!-- Track Order Panel -->
+    <div id="panel-track" class="content-panel">
+      <div class="panel-title">🔍 Track Your Order</div>
+      
+      <div class="form-group">
+        <label>Order ID</label>
+        <input type="text" id="trackOrderId" placeholder="e.g., TGD-2026-1234567890">
+      </div>
+
+      <button class="btn-primary" onclick="handleTrackOrder()">Track Order</button>
+
+      <div id="trackResult" style="margin-top: 20px;"></div>
+    </div>
+
+    <!-- Support Tickets Panel -->
+    <div id="panel-tickets" class="content-panel">
+      <div class="panel-title">🎫 Support Tickets</div>
+
+      <button class="btn-primary" onclick="showCreateTicket()" style="margin-bottom: 15px;">+ New Ticket</button>
+
+      <div id="createTicketForm" style="display: none; margin-bottom: 20px;">
+        <div class="form-group">
+          <label>Subject</label>
+          <input type="text" id="ticketSubject" placeholder="Brief subject">
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="ticketCategory">
+            <option>general</option>
+            <option>payment</option>
+            <option>delivery</option>
+            <option>account</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea id="ticketMessage" placeholder="Describe your issue..."></textarea>
+        </div>
+        <button class="btn-primary" onclick="handleCreateTicket()">Submit Ticket</button>
+        <button class="btn-secondary" onclick="showCreateTicket()" style="margin-left: 10px;">Cancel</button>
+      </div>
+
+      <div id="ticketsList" class="orders-list">
+        <div class="loading">Loading tickets...</div>
+      </div>
+    </div>
+
+    <!-- Profile Settings Panel -->
+    <div id="panel-profile" class="content-panel">
+      <div class="panel-title">⚙️ Profile Settings</div>
+
+      <form onsubmit="handleUpdateProfile(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Display Name</label>
+            <input type="text" id="profileName" placeholder="Your name">
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="profileEmail" readonly>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="tel" id="profilePhone" placeholder="Your phone number">
+          </div>
+          <div class="form-group">
+            <label>Country</label>
+            <input type="text" id="profileCountry" placeholder="Bangladesh">
+          </div>
+        </div>
+
+        <h3 style="color: #fff; margin: 20px 0 10px;">Preferences</h3>
+        <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+          <label class="checkbox-container">
+            <input type="checkbox" id="prefNewsletter">
+            <span>Newsletter & Updates</span>
+          </label>
+          <label class="checkbox-container">
+            <input type="checkbox" id="prefNotifications">
+            <span>Order Notifications</span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn-primary">Save Changes</button>
+      </form>
+    </div>
+
+    <!-- Security Panel -->
+    <div id="panel-security" class="content-panel">
+      <div class="panel-title">🔐 Security Settings</div>
+
+      <h3 style="color: #fff; margin: 20px 0 10px;">Change Password</h3>
+      <form onsubmit="handleChangePassword(event)">
+        <div class="form-group">
+          <label>Current Password</label>
+          <input type="password" id="currentPassword" placeholder="Enter current password" required>
+        </div>
+        <div class="form-group">
+          <label>New Password</label>
+          <input type="password" id="newPassword" placeholder="Min 8 characters" required>
+        </div>
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <input type="password" id="confirmPassword" placeholder="Confirm new password" required>
+        </div>
+        <button type="submit" class="btn-primary">Update Password</button>
+      </form>
+
+      <hr style="border: 1px solid rgba(168, 85, 247, 0.2); margin: 20px 0;">
+
+      <h3 style="color: #fff; margin: 20px 0 10px;">Two-Factor Authentication</h3>
+      <div style="color: #ccc; margin-bottom: 15px; font-size: 13px;">
+        <p>Add an extra layer of security to your account.</p>
+        <button type="button" class="btn-primary" onclick="handleEnable2FA()" id="enable2FABtn">Enable 2FA</button>
+      </div>
+
+      <hr style="border: 1px solid rgba(168, 85, 247, 0.2); margin: 20px 0;">
+
+      <h3 style="color: #fff; margin: 20px 0 10px;">Danger Zone</h3>
+      <button type="button" class="btn-secondary" style="background: rgba(239, 68, 68, 0.1); color: #fca5a5;" onclick="handleDeleteAccount()">
+        Delete Account
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Include Firebase Libraries -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js"></script>
+
+<!-- Include our modules -->
+<script src="firebase-config.js"></script>
+<script src="auth.js"></script>
+<script src="firestore.js"></script>
+
+<script>
+  // ============================================================
+  // DASHBOARD UI FUNCTIONS
+  // ============================================================
+
+  function showPanel(panelName) {
+    document.querySelectorAll('.content-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(`panel-${panelName}`).classList.add('active');
+
+    document.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
+    document.querySelector(`[data-panel="${panelName}"]`).classList.add('active');
+
+    // Load panel data
+    if (panelName === 'orders') loadOrders();
+    if (panelName === 'tickets') loadTickets();
+    if (panelName === 'profile') loadProfile();
+  }
+
+  // ============================================================
+  // LOAD & DISPLAY DATA
+  // ============================================================
+
+  async function initDashboard() {
+    if (!isAuthenticated()) {
+      window.location.href = 'auth.html';
+      return;
+    }
+
+    // Update user info
+    document.getElementById('userName').textContent = currentUserData?.displayName || 'Customer';
+    document.getElementById('userEmail').textContent = currentUserData?.email || '';
+
+    // Load orders
+    loadOrders();
+    loadProfile();
+  }
+
+  async function loadOrders() {
+    try {
+      const orders = await getUserOrders();
+      
+      if (orders.length === 0) {
+        document.getElementById('ordersList').innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📭</div>
+            <p>No orders yet. <a href="index.html" style="color: #a855f7;">Start shopping</a></p>
+          </div>
+        `;
+        return;
+      }
+
+      // Update loyalty stats
+      const totalSpent = currentUserData?.totalSpent || 0;
+      const orderCount = currentUserData?.orderCount || 0;
+      const loyaltyPoints = currentUserData?.loyaltyPoints || 0;
+      const loyaltyTier = currentUserData?.loyaltyTier || 'bronze';
+
+      document.getElementById('loyaltyPoints').textContent = loyaltyPoints;
+      document.getElementById('totalSpent').textContent = totalSpent.toLocaleString() + ' ৳';
+      document.getElementById('orderCount').textContent = orderCount;
+      document.getElementById('loyaltyTier').textContent = loyaltyTier.toUpperCase();
+
+      // Display orders
+      const ordersHTML = orders.map(order => `
+        <div class="order-card">
+          <div class="order-header">
+            <span class="order-id">${order.orderId}</span>
+            <span class="order-status status-${order.status}">${order.status.toUpperCase()}</span>
+          </div>
+          <div class="order-details">
+            <div class="detail-row">
+              <span class="detail-label">Items</span>
+              <span class="detail-value">${order.items?.length || 0} item(s)</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Total</span>
+              <span class="detail-value">${order.totalAmount} ৳</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Payment</span>
+              <span class="detail-value">${order.paymentMethod.toUpperCase()}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Date</span>
+              <span class="detail-value">${new Date(order.createdAt?.toDate()).toLocaleDateString()}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('ordersList').innerHTML = ordersHTML;
+    } catch (error) {
+      console.error('Error loading orders:', error);
+      document.getElementById('ordersList').innerHTML = '<div class="error-state">Error loading orders</div>';
+    }
+  }
+
+  async function loadTickets() {
+    try {
+      const tickets = await getUserSupportTickets();
+      
+      if (tickets.length === 0) {
+        document.getElementById('ticketsList').innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">🎫</div>
+            <p>No support tickets yet</p>
+          </div>
+        `;
+        return;
+      }
+
+      const ticketsHTML = tickets.map(ticket => `
+        <div class="order-card" onclick="expandTicket('${ticket.ticketId}')">
+          <div class="order-header">
+            <span class="order-id">${ticket.ticketId}</span>
+            <span class="order-status status-${ticket.status}">${ticket.status.toUpperCase()}</span>
+          </div>
+          <div class="detail-row">
+            <span style="color: #ddd; font-weight: 500;">${ticket.subject}</span>
+          </div>
+          <div style="color: #999; font-size: 12px; margin-top: 5px;">
+            ${new Date(ticket.createdAt?.toDate()).toLocaleDateString()}
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('ticketsList').innerHTML = ticketsHTML;
+    } catch (error) {
+      console.error('Error loading tickets:', error);
+    }
+  }
+
+  async function loadProfile() {
+    try {
+      document.getElementById('profileName').value = currentUserData?.displayName || '';
+      document.getElementById('profileEmail').value = currentUserData?.email || '';
+      document.getElementById('profilePhone').value = currentUserData?.phone || '';
+      document.getElementById('profileCountry').value = currentUserData?.country || 'Bangladesh';
+      document.getElementById('prefNewsletter').checked = currentUserData?.preferences?.newsletter ?? true;
+      document.getElementById('prefNotifications').checked = currentUserData?.preferences?.notifications ?? true;
+    } catch (error) {
+      console.error('Error loading profile:', error);
+    }
+  }
+
+  // ============================================================
+  // FORM HANDLERS
+  // ============================================================
+
+  function showCreateTicket() {
+    const form = document.getElementById('createTicketForm');
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+  }
+
+  async function handleCreateTicket() {
+    const subject = document.getElementById('ticketSubject').value;
+    const category = document.getElementById('ticketCategory').value;
+    const message = document.getElementById('ticketMessage').value;
+
+    if (!subject || !message) {
+      showToast('Please fill in all fields', 'warning');
+      return;
+    }
+
+    try {
+      await createSupportTicket(subject, message, category);
+      document.getElementById('createTicketForm').style.display = 'none';
+      loadTickets();
+    } catch (error) {
+      console.error('Error creating ticket:', error);
+    }
+  }
+
+  async function handleTrackOrder() {
+    const orderId = document.getElementById('trackOrderId').value;
+
+    if (!orderId) {
+      showToast('Please enter an order ID', 'warning');
+      return;
+    }
+
+    try {
+      const order = await trackOrder(orderId);
+      displayTrackingInfo(order);
+    } catch (error) {
+      showToast(error.message || 'Order not found', 'error');
+    }
+  }
+
+  function displayTrackingInfo(order) {
+    const trackResult = document.getElementById('trackResult');
+    trackResult.innerHTML = `
+      <div class="order-card">
+        <div class="order-header">
+          <span class="order-id">${order.orderId}</span>
+          <span class="order-status status-${order.status}">${order.status.toUpperCase()}</span>
+        </div>
+        <div class="order-details">
+          <div class="detail-row">
+            <span class="detail-label">Total Amount</span>
+            <span class="detail-value">${order.totalAmount} ৳</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Payment Method</span>
+            <span class="detail-value">${order.paymentMethod.toUpperCase()}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Transaction ID</span>
+            <span class="detail-value">${order.transactionId}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Created</span>
+            <span class="detail-value">${new Date(order.createdAt?.toDate()).toLocaleString()}</span>
+          </div>
+          ${order.deliveredAt ? `
+          <div class="detail-row">
+            <span class="detail-label">Delivered</span>
+            <span class="detail-value">${new Date(order.deliveredAt?.toDate()).toLocaleString()}</span>
+          </div>
+          ` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  async function handleUpdateProfile(event) {
+    event.preventDefault();
+
+    const updates = {
+      displayName: document.getElementById('profileName').value,
+      phone: document.getElementById('profilePhone').value,
+      country: document.getElementById('profileCountry').value,
+      preferences: {
+        newsletter: document.getElementById('prefNewsletter').checked,
+        notifications: document.getElementById('prefNotifications').checked
+      }
+    };
+
+    try {
+      await updateUserProfile(updates);
+      loadProfile();
+    } catch (error) {
+      console.error('Error updating profile:', error);
+    }
+  }
+
+  async function handleChangePassword(event) {
+    event.preventDefault();
+
+    const currentPassword = document.getElementById('currentPassword').value;
+    const newPassword = document.getElementById('newPassword').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+
+    if (newPassword !== confirmPassword) {
+      showToast('Passwords do not match', 'error');
+      return;
+    }
+
+    try {
+      await changePassword(currentPassword, newPassword);
+      event.target.reset();
+    } catch (error) {
+      console.error('Error changing password:', error);
+    }
+  }
+
+  async function handleEnable2FA() {
+    try {
+      await enable2FA();
+      document.getElementById('enable2FABtn').textContent = 'Enabled ✓';
+    } catch (error) {
+      console.error('Error enabling 2FA:', error);
+    }
+  }
+
+  async function handleDeleteAccount() {
+    try {
+      await deleteUserAccount();
+      window.location.href = 'index.html';
+    } catch (error) {
+      console.error('Error deleting account:', error);
+    }
+  }
+
+  async function handleLogout() {
+    try {
+      await logoutUser();
+      window.location.href = 'index.html';
+    } catch (error) {
+      console.error('Error logging out:', error);
+    }
+  }
+
+  // ============================================================
+  // INITIALIZE
+  // ============================================================
+
+  document.addEventListener('DOMContentLoaded', initDashboard);
+</script>
+
+</body>
+</html>
